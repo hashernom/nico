@@ -1,3 +1,13 @@
+# REWORK "ESCRITORIO AERO" (rama `rework-escritorio`)
+
+> **En esta rama manda [`docs/rework-escritorio.md`](docs/rework-escritorio.md).** Es un rework
+> total del front: un escritorio Frutiger Aero / Windows 7 mobile first y PWA, donde cada sección
+> es una app con su propio mundo visual (HP, Stardew, Windows retro, Netflix retro). Lo que dicen
+> las secciones de abajo sobre el jardín, el Sombrero y la estética HP/Stardew queda **histórico**
+> para esta rama. Siguen valiendo el backend, la sesión, la RLS y las notas sobre cómo trabaja el usuario.
+
+---
+
 # EDICIÓN HOGWARTS (rama `harry-potter`)
 
 > Rediseño pedido por Santiago: **todo el front con temática Harry Potter**, usando el plugin
