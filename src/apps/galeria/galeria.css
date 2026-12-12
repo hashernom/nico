@@ -1,0 +1,458 @@
+/* ==========================================================================
+   APP 06: GALERÍA — Gran Escalera de los Retratos (Hogwarts auténtico)
+   Marcos de pan de oro metálico, placas de roble oscuro y retratos vivos.
+   ========================================================================== */
+
+.app-galeria {
+    position: relative;
+    min-height: 100%;
+    padding: 26px 16px 34px;
+    background:
+        radial-gradient(75% 32% at 50% 0%, rgba(255, 207, 85, 0.14), transparent 66%),
+        linear-gradient(180deg, #0e1022 0%, #1c130d 32%, #24170e 100%);
+    color: var(--hp-crema);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    overflow-x: hidden;
+}
+
+.gal-velas {
+    height: 90px;
+    bottom: auto;
+}
+
+.gal-cabecera {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid rgba(227, 171, 58, 0.36);
+}
+
+.gal-titulos h2 {
+    margin: 0;
+    font-family: var(--hp-display);
+    font-size: clamp(1.3rem, 4.2vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--hp-oro-claro);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.gal-titulos p {
+    margin: 3px 0 0;
+    font-size: 1.02rem;
+    font-style: italic;
+    color: var(--hp-crema-suave);
+}
+
+.gal-orden {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 4px;
+    background: #1a1008;
+    border: 2px solid #9a6a1c;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.gal-tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--hp-crema-suave);
+    font-family: var(--hp-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 6px 10px;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.gal-tab.activo {
+    background: linear-gradient(180deg, #f0cf7b, #a87924);
+    border-color: #ffe59a;
+    color: #211409;
+}
+
+/* Formulario de subida en roble y pergamino (solo con sesión) */
+.gal-form {
+    position: relative;
+    z-index: 1;
+    padding: 15px 16px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #f1e3bd, #dec690);
+    border: 3px solid #2b1a0e;
+    outline: 1px solid rgba(154, 106, 28, 0.5);
+    outline-offset: -6px;
+    color: var(--hp-tinta);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.gal-form.oculto {
+    display: none;
+}
+
+.gal-form-cabecera h3 {
+    margin: 0;
+    font-family: var(--hp-display);
+    font-size: 0.96rem;
+    color: #2f1d10;
+}
+
+.gal-form-pista {
+    font-size: 0.88rem;
+    font-style: italic;
+    color: #5a3f25;
+}
+
+.gal-form-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+}
+
+.gal-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #2f1d10;
+}
+
+.gal-campo input {
+    padding: 8px 10px;
+    border-radius: 3px;
+    border: 1.5px solid #6a4526;
+    background: #fffaf0;
+    color: #2f1d10;
+    font-size: 0.92rem;
+}
+
+.gal-form-pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.gal-estado {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #6f1522;
+}
+
+.gal-btn-subir,
+.gal-btn-reintentar {
+    appearance: none;
+    padding: 8px 16px;
+    border-radius: 3px;
+    border: 2px solid #1a1008;
+    background: linear-gradient(180deg, #2f7a53, #1f5438);
+    color: var(--hp-oro-claro);
+    font-family: var(--hp-display);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.gal-btn-subir:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Grilla de retratos enmarcados en pan de oro (fiel a bb08565) */
+.gal-grilla {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
+    gap: 18px 14px;
+}
+
+.gal-retrato {
+    position: relative;
+}
+
+.gal-retrato-btn {
+    appearance: none;
+    width: 100%;
+    padding: 8px;
+    border-radius: 3px;
+    border: 2px solid #160e07;
+    background: linear-gradient(135deg, #f4d786 0%, #a97b27 24%, #e9c776 50%, #805a1b 76%, #d9ae55 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 248, 220, 0.65),
+        0 10px 24px rgba(0, 0, 0, 0.58);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+
+.gal-retrato-btn:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 248, 220, 0.8),
+        0 14px 30px rgba(0, 0, 0, 0.72),
+        0 0 18px rgba(227, 171, 58, 0.3);
+}
+
+.gal-marco {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 3px solid #170e07;
+    background: #170e07;
+}
+
+.gal-medio {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform-origin: 50% 50%;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gal-retrato-btn:hover .gal-medio {
+    transform: scale(1.04);
+}
+
+/* Retrato vivo: cobra vida un instante con un vaivén suave */
+.gal-retrato.viva .gal-medio {
+    animation: hp-retrato-vivo 3.2s ease-in-out;
+}
+
+@keyframes hp-retrato-vivo {
+    0%, 100% { transform: scale(1) translate(0, 0); }
+    30%      { transform: scale(1.07) translate(-2%, -1.4%); }
+    65%      { transform: scale(1.05) translate(1.6%, 1%); }
+}
+
+.gal-video-badge {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #a8283f, #7a1724);
+    border: 1px solid #ffe59a;
+    color: #fff6dc;
+    font-family: var(--hp-display);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Placa de museo en roble oscuro debajo del retrato */
+.gal-pie {
+    padding: 6px 8px;
+    background: linear-gradient(180deg, #3a2814 0%, #24170b 100%);
+    border: 1px solid #9a6a1c;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 30px;
+}
+
+.gal-caption {
+    font-size: 0.94rem;
+    font-style: italic;
+    line-height: 1.25;
+    color: #f2e3bd;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.gal-borrar {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    width: 28px;
+    height: 28px;
+    border-radius: 3px;
+    border: 1px solid #ffe59a;
+    background: rgba(92, 15, 27, 0.92);
+    color: #ffe59a;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.gal-borrar:hover {
+    background: #a8283f;
+}
+
+.gal-mensaje,
+.gal-error {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 28px 12px;
+    font-size: 1.08rem;
+    font-style: italic;
+    color: var(--hp-crema-suave);
+}
+
+/* Visor / Lightbox con el marco de pan de oro de 12px de Hogwarts */
+.hp-visor {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(8, 7, 14, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    color: var(--hp-crema);
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+}
+
+.hp-visor[hidden] {
+    display: none;
+}
+
+.hp-visor-barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+}
+
+.hp-visor-contador {
+    font-family: var(--hp-display);
+    font-size: 0.84rem;
+    letter-spacing: 0.08em;
+    color: var(--hp-oro-claro);
+    font-variant-numeric: tabular-nums;
+}
+
+.hp-visor-cerrar {
+    appearance: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    border: 1.5px solid #e3ab3a;
+    background: linear-gradient(180deg, #a8283f, #6e1420);
+    color: var(--hp-oro-claro);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.hp-visor-escenario {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 0 14px;
+}
+
+.hp-visor-medio {
+    padding: 10px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, #f4d786 0%, #a97b27 24%, #e9c776 50%, #805a1b 76%, #d9ae55 100%);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    display: grid;
+    place-items: center;
+}
+
+.hp-visor-img,
+.hp-visor-video {
+    max-width: min(86vw, 940px);
+    max-height: 70dvh;
+    border: 5px solid #170e07;
+    background: #170e07;
+    display: block;
+}
+
+.hp-visor-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 42px;
+    height: 54px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(227, 171, 58, 0.65);
+    background: rgba(24, 16, 10, 0.82);
+    color: var(--hp-oro-claro);
+    font-size: 1.9rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.hp-visor-prev { left: 10px; }
+.hp-visor-next { right: 10px; }
+
+.hp-visor-pie {
+    padding: 12px 18px 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.hp-visor-caption {
+    margin: 0;
+    font-size: 1.18rem;
+    font-style: italic;
+    color: var(--hp-crema);
+    max-width: 60ch;
+}
+
+.hp-visor-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: var(--hp-crema-suave);
+}
+
+@media (max-width: 420px) {
+    .gal-grilla {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 10px;
+    }
+
+    .gal-retrato-btn {
+        padding: 6px;
+    }
+
+    .hp-visor-medio {
+        padding: 7px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gal-retrato-btn,
+    .gal-medio,
+    .gal-retrato.viva .gal-medio {
+        transition: none;
+        animation: none;
+    }
+}

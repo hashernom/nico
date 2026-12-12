@@ -11,7 +11,8 @@ export const APPS = [
         descripcion: 'Contadores desde que nos conocimos',
         mundo: 'Harry Potter',
         conNovedades: false,
-        icono: ICONOS_APPS.tiempo
+        icono: ICONOS_APPS.tiempo,
+        cargar: () => import('../apps/tiempo/index.js')
     },
     {
         id: 'galeria',
@@ -19,7 +20,8 @@ export const APPS = [
         descripcion: 'Fotos y videos compartidos',
         mundo: 'Harry Potter',
         conNovedades: true,
-        icono: ICONOS_APPS.galeria
+        icono: ICONOS_APPS.galeria,
+        cargar: () => import('../apps/galeria/index.js')
     },
     {
         id: 'jardin',
@@ -51,7 +53,8 @@ export const APPS = [
         descripcion: 'Notas con sello y fecha',
         mundo: 'Windows / Harry Potter',
         conNovedades: true,
-        icono: ICONOS_APPS.cartas
+        icono: ICONOS_APPS.cartas,
+        cargar: () => import('../apps/cartas/index.js')
     },
     {
         id: 'musica',

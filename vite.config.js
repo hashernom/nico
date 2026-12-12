@@ -13,9 +13,9 @@ export default defineConfig({
                 'img/aero-wallpaper-mobile.webp'
             ],
             manifest: {
-                name: 'Nosotros · Escritorio',
-                short_name: 'Nosotros',
-                description: 'Nuestro escritorio Frutiger Aero compartido',
+                name: 'SNos · SantiNico Operating System',
+                short_name: 'SNos',
+                description: 'SantiNico Operating System — Escritorio Frutiger Aero compartido',
                 lang: 'es',
                 display: 'standalone',
                 orientation: 'portrait',
@@ -45,7 +45,9 @@ export default defineConfig({
                 // Supabase, TMDB y /api/* nunca se cachean.
                 globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
                 navigateFallbackDenylist: [/^\/api\//],
-                cleanupOutdatedCaches: true
+                cleanupOutdatedCaches: true,
+                skipWaiting: true,
+                clientsClaim: true
             }
         })
     ],

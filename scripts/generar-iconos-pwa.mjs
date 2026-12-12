@@ -1,43 +1,52 @@
 import sharp from 'sharp';
 import { writeFile } from 'node:fs/promises';
 
-// Ícono Frutiger Aero de la PWA (orbe luminoso sobre fondo cielo-zafiro,
-// pensado tanto para ícono estándar como maskable en Android/iOS).
+// Ícono Frutiger Aero de la PWA SNos (esfera cristalina con monograma SN cromado).
 const SVG_ICONO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#0b77c5"/>
-      <stop offset="55%" stop-color="#22b4f2"/>
-      <stop offset="100%" stop-color="#084c8d"/>
+      <stop offset="0%" stop-color="#e34d9b"/>
+      <stop offset="55%" stop-color="#ff8cc8"/>
+      <stop offset="100%" stop-color="#7a0e49"/>
     </linearGradient>
-    <radialGradient id="orb" cx="50%" cy="28%" r="72%">
-      <stop offset="0%" stop-color="#d2f7ff"/>
-      <stop offset="22%" stop-color="#4dc2f7"/>
-      <stop offset="58%" stop-color="#0d5ea8"/>
-      <stop offset="86%" stop-color="#062c5c"/>
-      <stop offset="100%" stop-color="#031733"/>
+    <radialGradient id="orb" cx="48%" cy="26%" r="74%">
+      <stop offset="0%" stop-color="#fff0f7"/>
+      <stop offset="22%" stop-color="#ff8cc8"/>
+      <stop offset="56%" stop-color="#d92b82"/>
+      <stop offset="86%" stop-color="#7a0e49"/>
+      <stop offset="100%" stop-color="#3d0524"/>
     </radialGradient>
     <radialGradient id="glow" cx="50%" cy="88%" r="48%">
-      <stop offset="0%" stop-color="#7ef9ff" stop-opacity="0.95"/>
-      <stop offset="60%" stop-color="#22c1ff" stop-opacity="0.32"/>
-      <stop offset="100%" stop-color="#22c1ff" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#ffc2e4" stop-opacity="0.95"/>
+      <stop offset="56%" stop-color="#ff6bb8" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#ff6bb8" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="dome" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#ff9ed2" stop-opacity="0.86"/>
+      <stop offset="100%" stop-color="#ffd1eb" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#fff0f8"/>
+      <stop offset="55%" stop-color="#f7bddb"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="dome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.22"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" fill="url(#sky)"/>
-  <circle cx="256" cy="256" r="196" fill="url(#orb)" stroke="#e6fbff" stroke-opacity="0.88" stroke-width="10"/>
-  <circle cx="256" cy="256" r="188" fill="url(#glow)"/>
-  <g transform="translate(152 152) scale(8.8)">
-    <path d="M2 5.4 C5.4 3.4 8.5 3.6 11.2 5 L10.2 12 C7.5 10.7 4.7 10.6 1.2 12 Z" fill="#ff5a36"/>
-    <path d="M13 5.6 C16 6.9 19.2 7 22.3 5.4 L21.3 12.5 C18.3 13.9 15.2 13.7 12 12.4 Z" fill="#7be02c"/>
-    <path d="M0.9 14.1 C4.3 12.6 7.3 12.7 10 14 L9 21 C6.4 19.7 3.6 19.6 0.1 21 Z" fill="#2cc2ff"/>
-    <path d="M11.8 14.4 C14.8 15.7 18 15.8 21.1 14.2 L20.1 21.3 C17.1 22.7 14 22.5 10.9 21.2 Z" fill="#ffd23f"/>
+  <ellipse cx="256" cy="256" rx="224" ry="90" transform="rotate(-24 256 256)" fill="none" stroke="url(#ring)" stroke-width="9" stroke-opacity="0.78"/>
+  <circle cx="256" cy="256" r="180" fill="url(#orb)" stroke="#e6fbff" stroke-opacity="0.88" stroke-width="9"/>
+  <circle cx="256" cy="256" r="172" fill="url(#glow)"/>
+  <g fill="none" stroke="url(#chrome)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M218 188 C174 180 148 202 152 228 C156 254 218 254 222 284 C226 314 192 334 148 322"/>
+    <path d="M266 326 V188 L352 326 V188"/>
   </g>
-  <ellipse cx="256" cy="150" rx="142" ry="78" fill="url(#dome)"/>
+  <ellipse cx="256" cy="154" rx="124" ry="64" fill="url(#dome)"/>
 </svg>`;
 
 const buffer = Buffer.from(SVG_ICONO, 'utf8');
@@ -47,4 +56,4 @@ await sharp(buffer).resize(192, 192).png().toFile('public/pwa-192x192.png');
 await sharp(buffer).resize(512, 512).png().toFile('public/pwa-512x512.png');
 await sharp(buffer).resize(180, 180).png().toFile('public/apple-touch-icon.png');
 
-console.log('Íconos PWA generados en public/');
+console.log('Íconos PWA SNos generados en public/');

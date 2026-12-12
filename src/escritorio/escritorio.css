@@ -1178,6 +1178,218 @@ button {
     }
 }
 
+/* ── Pantalla de arranque SNos (inspirada en Windows 7) ────── */
+
+.snos-boot {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background:
+        radial-gradient(60% 45% at 50% 44%, rgba(217, 43, 130, 0.34), transparent 72%),
+        radial-gradient(40% 35% at 50% 52%, rgba(255, 140, 200, 0.18), transparent 65%),
+        #0d040a;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: pointer;
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.snos-boot.saliendo {
+    opacity: 0;
+    transform: scale(1.04);
+    pointer-events: none;
+}
+
+.snos-boot-aurora {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(50% 28% at 50% 46%, rgba(255, 130, 198, 0.24), transparent 70%),
+        radial-gradient(45% 24% at 52% 54%, rgba(255, 190, 224, 0.14), transparent 72%);
+    animation: snos-respirar 2.4s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes snos-respirar {
+    from { opacity: 0.55; transform: scale(0.95); }
+    to   { opacity: 1;    transform: scale(1.06); }
+}
+
+.snos-boot-centro {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+.snos-logo-escena {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    display: grid;
+    place-items: center;
+}
+
+/* 4 orbes luminosos que convergen hacia el centro (guiño al arranque de Win7) */
+.snos-orbe-luz {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    filter: blur(2px);
+    opacity: 0;
+}
+
+.snos-orbe--1 {
+    background: radial-gradient(circle, #ffffff, #38d4ff 55%, transparent 75%);
+    animation: snos-converger-1 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.snos-orbe--2 {
+    background: radial-gradient(circle, #ffffff, #7be02c 55%, transparent 75%);
+    animation: snos-converger-2 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.snos-orbe--3 {
+    background: radial-gradient(circle, #ffffff, #ff6b4a 55%, transparent 75%);
+    animation: snos-converger-3 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.snos-orbe--4 {
+    background: radial-gradient(circle, #ffffff, #ffd23f 55%, transparent 75%);
+    animation: snos-converger-4 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes snos-converger-1 {
+    0%   { opacity: 0; transform: translate(-54px, -44px) scale(0.5); }
+    45%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(0, 0) scale(1.4); }
+}
+
+@keyframes snos-converger-2 {
+    0%   { opacity: 0; transform: translate(54px, -40px) scale(0.5); }
+    45%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(0, 0) scale(1.4); }
+}
+
+@keyframes snos-converger-3 {
+    0%   { opacity: 0; transform: translate(-48px, 48px) scale(0.5); }
+    45%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(0, 0) scale(1.4); }
+}
+
+@keyframes snos-converger-4 {
+    0%   { opacity: 0; transform: translate(50px, 46px) scale(0.5); }
+    45%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(0, 0) scale(1.4); }
+}
+
+.snos-emblema-svg {
+    filter: drop-shadow(0 0 26px rgba(255, 110, 185, 0.72));
+    animation: snos-aparecer-logo 1.05s cubic-bezier(0.22, 1, 0.36, 1) both,
+               snos-latir-logo 2.2s ease-in-out 1.05s infinite alternate;
+}
+
+@keyframes snos-aparecer-logo {
+    0%   { opacity: 0; transform: scale(0.62); filter: drop-shadow(0 0 0 rgba(255, 110, 185, 0)); }
+    55%  { opacity: 0.45; transform: scale(0.86); }
+    100% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 28px rgba(255, 110, 185, 0.8)); }
+}
+
+@keyframes snos-latir-logo {
+    from { filter: drop-shadow(0 0 20px rgba(255, 110, 185, 0.58)); }
+    to   { filter: drop-shadow(0 0 36px rgba(255, 178, 220, 0.95)); }
+}
+
+.snos-marca {
+    text-align: center;
+    animation: snos-subir 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+.snos-nombre {
+    margin: 0;
+    font-size: 2.3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: #ffffff;
+    text-shadow: 0 0 18px rgba(255, 130, 198, 0.72);
+}
+
+.snos-nombre span {
+    font-weight: 300;
+    color: #ffb8de;
+}
+
+.snos-subtitulo {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(212, 242, 255, 0.85);
+}
+
+.snos-progreso-wrap {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    animation: snos-subir 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+/* Barra de arranque clásica estilo Windows Vista / 7 */
+.snos-progreso-pista {
+    width: 196px;
+    height: 11px;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(170, 232, 255, 0.35);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75);
+    overflow: hidden;
+    position: relative;
+}
+
+.snos-progreso-pulso {
+    width: 68px;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #ff79c0 35%, #ffd9ee 65%, transparent);
+    box-shadow: 0 0 12px rgba(255, 121, 192, 0.92);
+    animation: snos-barrido 1.25s ease-in-out infinite;
+}
+
+@keyframes snos-barrido {
+    0%   { transform: translateX(-72px); }
+    100% { transform: translateX(204px); }
+}
+
+@keyframes snos-subir {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.snos-estado-txt {
+    font-size: 0.84rem;
+    color: rgba(224, 246, 255, 0.86);
+    letter-spacing: 0.02em;
+}
+
+.snos-boot-pie {
+    position: absolute;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    font-size: 0.72rem;
+    color: rgba(180, 218, 240, 0.56);
+    letter-spacing: 0.04em;
+}
+
 /* ── Accesibilidad: movimiento reducido ────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1185,14 +1397,21 @@ button {
     .presencia-pulso,
     .aero-ventana,
     .menu-inicio,
-    .visita-relleno::after {
+    .visita-relleno::after,
+    .snos-boot-aurora,
+    .snos-orbe-luz,
+    .snos-emblema-svg,
+    .snos-marca,
+    .snos-progreso-wrap,
+    .snos-progreso-pulso {
         animation: none;
     }
 
     .aero-app-icono,
     .orbe-btn,
     .aero-app-insignia,
-    .visita-relleno {
+    .visita-relleno,
+    .snos-boot {
         transition: none;
     }
 }
