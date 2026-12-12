@@ -1,6 +1,6 @@
 // App 09: Jardín — Pradera botánica vista desde arriba con scroll horizontal cronológico.
-// Cada recuerdo (foto o video) florece como una flor ilustrada (NO pixel art)
-// con pétalos radiales, hojas y el recuerdo en el centro de la flor.
+// Flores ilustradas en múltiples capas (hojas con nervaduras, doble corona de pétalos
+// orgánicos, estambres y rocío) sobre un sendero sinuoso de piedras y pasto soleado.
 
 import {
     agruparPorMes,
@@ -16,118 +16,160 @@ import '../hp-mundo.css';
 import '../galeria/galeria.css';
 import './jardin.css';
 
-// Especies botánicas ilustradas (vista cenital / top-down, suaves, NO pixel art)
+// Especies botánicas ilustradas (doble corona de pétalos orgánicos, NO elipses planas)
 const ESPECIES = [
     {
-        nombre: 'cerezo',
-        petalos: 6,
-        c1: '#fff4f8',
-        c2: '#f7a1c4',
-        c3: '#dc6896',
-        anillo: '#f9d776'
-    },
-    {
-        nombre: 'margarita',
-        petalos: 8,
-        c1: '#ffffff',
-        c2: '#fff0c2',
-        c3: '#e7c676',
-        anillo: '#f4a236'
-    },
-    {
-        nombre: 'lavanda',
-        petalos: 6,
-        c1: '#f8f2ff',
-        c2: '#c9a6f7',
-        c3: '#8e63cf',
-        anillo: '#ffe082'
-    },
-    {
-        nombre: 'nomeolvides',
-        petalos: 5,
-        c1: '#f0f9ff',
-        c2: '#89cef5',
-        c3: '#4a98cc',
-        anillo: '#ffd966'
+        nombre: 'peonia',
+        petalos: 7,
+        ext1: '#ffd6e6',
+        ext2: '#e778a4',
+        ext3: '#b83d70',
+        int1: '#fff5f9',
+        int2: '#fba8c9',
+        estambre: '#f7c948'
     },
     {
         nombre: 'camelia',
-        petalos: 7,
-        c1: '#fff3ec',
-        c2: '#f8b28c',
-        c3: '#d8754b',
-        anillo: '#ffe38a'
+        petalos: 6,
+        ext1: '#ffe2d1',
+        ext2: '#ee8f66',
+        ext3: '#b94d29',
+        int1: '#fff8f2',
+        int2: '#f9b896',
+        estambre: '#ffd56b'
+    },
+    {
+        nombre: 'hortensia',
+        petalos: 6,
+        ext1: '#d9f0ff',
+        ext2: '#6fb3e8',
+        ext3: '#366da6',
+        int1: '#f5fbff',
+        int2: '#a6d6fa',
+        estambre: '#ffe17d'
     },
     {
         nombre: 'girasol',
+        petalos: 10,
+        ext1: '#fff1a8',
+        ext2: '#f4b62b',
+        ext3: '#b87209',
+        int1: '#fffbe0',
+        int2: '#ffd452',
+        estambre: '#7c4314'
+    },
+    {
+        nombre: 'lila',
+        petalos: 7,
+        ext1: '#ebd9ff',
+        ext2: '#a87ce6',
+        ext3: '#683ca8',
+        int1: '#fbf7ff',
+        int2: '#ccb0f7',
+        estambre: '#ffdf78'
+    },
+    {
+        nombre: 'gardenia',
         petalos: 8,
-        c1: '#fff8cf',
-        c2: '#ffd452',
-        c3: '#e09a1e',
-        anillo: '#8a5018'
+        ext1: '#fffdf5',
+        ext2: '#f0dfbd',
+        ext3: '#c2a36e',
+        int1: '#ffffff',
+        int2: '#faf0d7',
+        estambre: '#e8a838'
     }
 ];
 
 /**
- * Genera el SVG de una flor vista desde arriba (hojas + pétalos radiales con
- * degradado botánico + anillo de estambres) que rodea el centro circular del recuerdo.
+ * Genera una flor botánica ilustrada vista desde arriba con:
+ * - Sombra orgánica proyectada sobre el césped
+ * - 4 hojas con nervadura central y brillo solar
+ * - Corona exterior de pétalos orgánicos con hendidura suave
+ * - Corona interior rotada medio paso para profundidad 3D
+ * - Halo de estambres y gota de rocío
  */
-function crearCorolaSVG(especie, seed) {
-    const idGrad = `jpet-${seed}`;
-    const idHoja = `jhoja-${seed}`;
+function crearFlorBotanicaSVG(especie, seed) {
+    const gExt = `jf-ext-${seed}`;
+    const gInt = `jf-int-${seed}`;
+    const gHoja = `jf-hj-${seed}`;
     const n = especie.petalos;
+    const paso = 360 / n;
 
-    let petalosSVG = '';
+    // Forma de pétalo orgánico acorazonado/acampanado (no elipse geométrica)
+    const formaPetaloExt =
+        n >= 9
+            ? 'M110 110 C96 78 90 36 110 12 C130 36 124 78 110 110 Z'
+            : 'M110 110 C84 82 76 34 98 16 C105 11 110 17 110 19 C110 17 115 11 122 16 C144 34 136 82 110 110 Z';
+
+    const formaPetaloInt =
+        n >= 9
+            ? 'M110 110 C99 84 95 48 110 26 C125 48 121 84 110 110 Z'
+            : 'M110 110 C90 86 84 48 102 30 C107 26 110 31 110 32 C110 31 113 26 118 30 C136 48 130 86 110 110 Z';
+
+    let coronaExt = '';
+    let coronaInt = '';
+    let estambres = '';
+
     for (let i = 0; i < n; i++) {
-        const ang = (360 / n) * i;
-        petalosSVG += `
-          <ellipse
-            cx="100"
-            cy="42"
-            rx="${n >= 8 ? 20 : 25}"
-            ry="38"
-            fill="url(#${idGrad})"
-            stroke="${especie.c3}"
-            stroke-opacity="0.35"
-            stroke-width="1.2"
-            transform="rotate(${ang} 100 100)"
-          />`;
+        const ang = i * paso;
+        coronaExt += `
+          <path d="${formaPetaloExt}" fill="url(#${gExt})" stroke="${especie.ext3}" stroke-opacity="0.38" stroke-width="1.2" transform="rotate(${ang} 110 110)"/>
+          <path d="M110 92 L110 34" stroke="${especie.ext3}" stroke-opacity="0.16" stroke-width="1.2" stroke-linecap="round" transform="rotate(${ang} 110 110)"/>`;
+
+        const angInt = ang + paso / 2;
+        coronaInt += `
+          <path d="${formaPetaloInt}" fill="url(#${gInt})" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1" transform="rotate(${angInt} 110 110)"/>`;
     }
 
-    // 3 hojas asomando detrás de los pétalos en ángulos orgánicos
-    const angBase = (seed * 47) % 360;
-    const hojasSVG = [0, 125, 245]
-        .map((offset) => {
-            const a = (angBase + offset) % 360;
+    for (let s = 0; s < 16; s++) {
+        const a = s * 22.5;
+        estambres += `<circle cx="110" cy="61" r="2.3" fill="${especie.estambre}" stroke="#fff8dc" stroke-width="0.6" transform="rotate(${a} 110 110)"/>`;
+    }
+
+    const angHojaBase = (seed * 53) % 360;
+    const hojas = [0, 88, 185, 272]
+        .map((off) => {
+            const a = (angHojaBase + off) % 360;
             return `
-              <path
-                d="M100 100 C84 64 82 26 100 8 C118 26 116 64 100 100 Z"
-                fill="url(#${idHoja})"
-                stroke="#2f5e24"
-                stroke-opacity="0.35"
-                stroke-width="1.2"
-                transform="rotate(${a} 100 100)"
-              />`;
+              <g transform="rotate(${a} 110 110)">
+                <path d="M110 110 C86 78 86 24 110 4 C134 24 134 78 110 110 Z" fill="url(#${gHoja})" stroke="#1d4416" stroke-opacity="0.45" stroke-width="1.3"/>
+                <path d="M110 100 L110 14 M110 68 L99 52 M110 56 L121 42 M110 42 L101 30" fill="none" stroke="#c7f29e" stroke-opacity="0.52" stroke-width="1.2" stroke-linecap="round"/>
+              </g>`;
         })
         .join('');
 
     return `
-<svg class="jar-corola-svg" viewBox="0 0 200 200" aria-hidden="true">
+<svg class="jar-corola-svg" viewBox="0 0 220 220" aria-hidden="true">
   <defs>
-    <radialGradient id="${idGrad}" cx="50%" cy="22%" r="78%">
-      <stop offset="0%" stop-color="${especie.c1}"/>
-      <stop offset="68%" stop-color="${especie.c2}"/>
-      <stop offset="100%" stop-color="${especie.c3}"/>
+    <radialGradient id="${gExt}" cx="50%" cy="22%" r="78%">
+      <stop offset="0%" stop-color="${especie.ext1}"/>
+      <stop offset="60%" stop-color="${especie.ext2}"/>
+      <stop offset="100%" stop-color="${especie.ext3}"/>
     </radialGradient>
-    <linearGradient id="${idHoja}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#8ccf61"/>
-      <stop offset="65%" stop-color="#4e9436"/>
-      <stop offset="100%" stop-color="#2c5e1f"/>
+    <radialGradient id="${gInt}" cx="50%" cy="26%" r="76%">
+      <stop offset="0%" stop-color="${especie.int1}"/>
+      <stop offset="68%" stop-color="${especie.int2}"/>
+      <stop offset="100%" stop-color="${especie.ext2}"/>
+    </radialGradient>
+    <linearGradient id="${gHoja}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9ad968"/>
+      <stop offset="52%" stop-color="#4e9436"/>
+      <stop offset="100%" stop-color="#25521c"/>
     </linearGradient>
+    <radialGradient id="jf-sombra-${seed}" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#112b0c" stop-opacity="0.48"/>
+      <stop offset="72%" stop-color="#112b0c" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#112b0c" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <g class="jar-hojas">${hojasSVG}</g>
-  <g class="jar-petalos">${petalosSVG}</g>
-  <circle cx="100" cy="100" r="46" fill="${especie.anillo}" fill-opacity="0.92" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2"/>
+  <circle cx="114" cy="118" r="96" fill="url(#jf-sombra-${seed})"/>
+  <g>${hojas}</g>
+  <g>${coronaExt}</g>
+  <g>${coronaInt}</g>
+  <g>${estambres}</g>
+  <!-- Gota de rocío sobre un pétalo -->
+  <circle cx="144" cy="52" r="4.2" fill="#ffffff" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.85" stroke-width="0.9"/>
+  <circle cx="142.8" cy="50.5" r="1.4" fill="#ffffff"/>
 </svg>`;
 }
 
@@ -142,7 +184,7 @@ export async function montar(contenedor) {
       <header class="jar-barra">
         <div class="jar-titulos">
           <h2>Jardín de Recuerdos</h2>
-          <p>Deslizá hacia la derecha para recorrer cada flor en el tiempo</p>
+          <p>Recorré el sendero hacia la derecha — cada flor guarda un recuerdo</p>
         </div>
         <nav class="jar-indice" aria-label="Saltar a un mes"></nav>
       </header>
@@ -155,7 +197,7 @@ export async function montar(contenedor) {
 
       <footer class="jar-controles">
         <button type="button" class="jar-flecha" data-dir="-1" aria-label="Desplazar jardín a la izquierda">‹ Meses anteriores</button>
-        <span class="jar-pista-scroll">Tocá una flor para abrir el recuerdo</span>
+        <span class="jar-pista-scroll">Tocá cualquier flor para abrir el recuerdo</span>
         <button type="button" class="jar-flecha" data-dir="1" aria-label="Desplazar jardín a la derecha">Meses siguientes ›</button>
       </footer>
     `;
@@ -168,7 +210,6 @@ export async function montar(contenedor) {
     raiz.appendChild(visor.elemento);
     contenedor.appendChild(raiz);
 
-    // Rueda vertical del mouse desplaza horizontalmente en desktop
     function onWheel(e) {
         if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
             e.preventDefault();
@@ -177,11 +218,13 @@ export async function montar(contenedor) {
     }
     scrollEl.addEventListener('wheel', onWheel, { passive: false });
 
-    // Botones de desplazamiento suave
     raiz.querySelectorAll('.jar-flecha').forEach((btn) => {
         btn.addEventListener('click', () => {
             const dir = Number(btn.dataset.dir);
-            scrollEl.scrollBy({ left: dir * Math.max(260, scrollEl.clientWidth * 0.65), behavior: 'smooth' });
+            scrollEl.scrollBy({
+                left: dir * Math.max(280, scrollEl.clientWidth * 0.65),
+                behavior: 'smooth'
+            });
         });
     });
 
@@ -197,6 +240,12 @@ export async function montar(contenedor) {
             return;
         }
 
+        // Sendero orgánico de piedras de jardín que corre por debajo de todas las flores
+        const piedras = document.createElement('div');
+        piedras.className = 'jar-sendero-piedras';
+        piedras.setAttribute('aria-hidden', 'true');
+        pistaEl.appendChild(piedras);
+
         let offsetGlobal = 0;
 
         grupos.forEach((grupo, idxMes) => {
@@ -207,32 +256,31 @@ export async function montar(contenedor) {
             chipMes.className = 'jar-mes-chip';
             chipMes.textContent = grupo.etiqueta;
             chipMes.addEventListener('click', () => {
-                const target = pistaEl.querySelector(`#${CSS.escape(idAncla)}`);
-                target?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+                pistaEl
+                    .querySelector(`#${CSS.escape(idAncla)}`)
+                    ?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
             });
             indiceEl.appendChild(chipMes);
 
-            // Cartel botánico de madera clavado en el pasto al inicio de cada mes
+            // Piedra / placa botánica de jardín al inicio del mes
             const letrero = document.createElement('div');
             letrero.className = 'jar-letrero-mes';
             letrero.id = idAncla;
             letrero.innerHTML = `
-              <div class="jar-letrero-tabla">
+              <div class="jar-letrero-placa">
+                <span class="jar-letrero-hoja" aria-hidden="true">✦</span>
                 <strong>${grupo.etiqueta}</strong>
                 <span>${grupo.items.length} ${grupo.items.length === 1 ? 'flor' : 'flores'}</span>
               </div>
-              <span class="jar-letrero-estaca" aria-hidden="true"></span>
             `;
             pistaEl.appendChild(letrero);
 
-            // Cada recuerdo florece como una flor vista desde arriba a lo largo del sendero
             grupo.items.forEach((item, i) => {
                 const indiceVisor = offsetGlobal + i;
-                const especie = ESPECIES[(idxMes + i) % ESPECIES.length];
-                // Altura orgánica alternada (arriba / medio / abajo) para formar un cantero natural
-                const niveles = [-44, 24, -18, 46, -34, 14];
+                const especie = ESPECIES[(idxMes * 2 + i) % ESPECIES.length];
+                const niveles = [-56, 36, -24, 54, -44, 18];
                 const offsetY = niveles[indiceVisor % niveles.length];
-                const rot = ((indiceVisor * 7) % 11) - 5;
+                const rot = ((indiceVisor * 11) % 15) - 7;
 
                 const florBtn = document.createElement('button');
                 florBtn.type = 'button';
@@ -246,7 +294,7 @@ export async function montar(contenedor) {
 
                 const cabeza = document.createElement('div');
                 cabeza.className = 'jar-flor-cabeza';
-                cabeza.innerHTML = crearCorolaSVG(especie, indiceVisor);
+                cabeza.innerHTML = crearFlorBotanicaSVG(especie, indiceVisor);
 
                 const centro = document.createElement('div');
                 centro.className = 'jar-flor-centro';
@@ -277,7 +325,6 @@ export async function montar(contenedor) {
 
                 cabeza.appendChild(centro);
 
-                // Etiqueta botánica bajo la flor
                 const etiqueta = document.createElement('span');
                 etiqueta.className = 'jar-flor-etiqueta';
 
