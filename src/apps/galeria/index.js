@@ -1,4 +1,5 @@
-// App 06: Galería — Sala de los Retratos (Mundo Harry Potter + fotos y videos)
+// App 06: Galería — Gran Escalera de los Retratos (Mundo Harry Potter + fotos y videos)
+// Default: de más nueva a más vieja. Incluye captura directa de foto/video y subida rápida.
 
 import {
     borrarFoto,
@@ -15,6 +16,14 @@ import { supabase } from '../../lib/supabase.js';
 import { crearVisorGaleria } from './visor.js';
 import '../hp-mundo.css';
 import './galeria.css';
+
+function hoyISO() {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+}
 
 export async function montar(contenedor) {
     const raiz = document.createElement('div');
@@ -33,36 +42,64 @@ export async function montar(contenedor) {
           <p>Recuerdos y videos enmarcados en la gran escalera</p>
         </div>
         <div class="gal-orden" role="group" aria-label="Orden de la galería">
-          <button type="button" class="gal-tab activo" data-orden="album">Álbum</button>
-          <button type="button" class="gal-tab" data-orden="nuevas">Más nuevas</button>
+          <button type="button" class="gal-tab activo" data-orden="nuevas">Más nuevas</button>
+          <button type="button" class="gal-tab" data-orden="album">Álbum</button>
           <button type="button" class="gal-tab" data-orden="viejas">Más viejas</button>
         </div>
       </header>
 
-      <form class="gal-form oculto" aria-label="Subir foto o video">
-        <div class="gal-form-cabecera">
-          <h3>Añadir recuerdo</h3>
-          <span class="gal-form-pista">Fotos (se comprimen solas) o videos MP4 / WebM / MOV hasta 50 MB</span>
+      <!-- Acciones rápidas de captura / subida inmediata (solo con sesión) -->
+      <section class="gal-captura oculto" aria-label="Tomar o subir recuerdos">
+        <div class="gal-captura-botones">
+          <button type="button" class="gal-accion-btn" data-accion="foto">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <path d="M3 6.5 A2 2 0 0 1 5 4.5 H6.6 L7.8 3 H12.2 L13.4 4.5 H15 A2 2 0 0 1 17 6.5 V15 A2 2 0 0 1 15 17 H5 A2 2 0 0 1 3 15 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="10" cy="10.5" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+            <span>Tomar foto</span>
+          </button>
+          <button type="button" class="gal-accion-btn" data-accion="video">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <rect x="2.5" y="5" width="10.5" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M13 8.2 L17.5 5.8 V14.2 L13 11.8 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+            <span>Grabar video</span>
+          </button>
+          <button type="button" class="gal-accion-btn gal-accion-btn--subir" data-accion="subir">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <path d="M10 13.5 V4 M6.2 7.8 L10 4 L13.8 7.8 M3.5 13.5 V15.5 A1.5 1.5 0 0 0 5 17 H15 A1.5 1.5 0 0 0 16.5 15.5 V13.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Subir foto / video</span>
+          </button>
         </div>
-        <div class="gal-form-campos">
-          <label class="gal-campo gal-campo--archivo">
-            <span>Archivo (foto o video)</span>
-            <input type="file" name="archivo" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" required>
-          </label>
-          <label class="gal-campo">
-            <span>Descripción</span>
-            <input type="text" name="caption" placeholder="Qué momento fue..." maxlength="140">
-          </label>
-          <label class="gal-campo">
-            <span>Fecha (opcional)</span>
-            <input type="date" name="takenOn">
-          </label>
-        </div>
-        <div class="gal-form-pie">
-          <span class="gal-estado" role="status" aria-live="polite"></span>
-          <button type="submit" class="gal-btn-subir">Guardar recuerdo</button>
-        </div>
-      </form>
+
+        <input type="file" class="gal-input-oculto" data-input="foto" accept="image/*" capture="environment">
+        <input type="file" class="gal-input-oculto" data-input="video" accept="video/*" capture="environment">
+        <input type="file" class="gal-input-oculto" data-input="subir" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v">
+
+        <form class="gal-form oculto" aria-label="Confirmar y guardar recuerdo">
+          <div class="gal-preview-fila">
+            <div class="gal-preview-caja"></div>
+            <div class="gal-form-campos">
+              <label class="gal-campo">
+                <span>Descripción (opcional)</span>
+                <input type="text" name="caption" placeholder="Qué momento fue..." maxlength="140">
+              </label>
+              <label class="gal-campo">
+                <span>Fecha</span>
+                <input type="date" name="takenOn">
+              </label>
+            </div>
+          </div>
+          <div class="gal-form-pie">
+            <span class="gal-estado" role="status" aria-live="polite"></span>
+            <div class="gal-form-acciones">
+              <button type="button" class="gal-btn-cancelar">Cancelar</button>
+              <button type="submit" class="gal-btn-subir">Guardar recuerdo</button>
+            </div>
+          </div>
+        </form>
+      </section>
 
       <div class="gal-grilla" aria-live="polite">
         <p class="gal-mensaje">Despertando los retratos...</p>
@@ -70,17 +107,91 @@ export async function montar(contenedor) {
     `;
 
     const grilla = raiz.querySelector('.gal-grilla');
+    const seccionCaptura = raiz.querySelector('.gal-captura');
     const form = raiz.querySelector('.gal-form');
+    const previewCaja = raiz.querySelector('.gal-preview-caja');
     const estadoEl = raiz.querySelector('.gal-estado');
+    const btnCancelar = raiz.querySelector('.gal-btn-cancelar');
     const tabs = [...raiz.querySelectorAll('.gal-tab')];
+    const inputsCaptura = {
+        foto: raiz.querySelector('[data-input="foto"]'),
+        video: raiz.querySelector('[data-input="video"]'),
+        subir: raiz.querySelector('[data-input="subir"]')
+    };
 
     let fotos = [];
     let vista = [];
-    let ordenActual = 'album';
+    let ordenActual = 'nuevas';
+    let archivoPendiente = null;
+    let previewUrl = null;
 
     const visor = crearVisorGaleria(() => vista);
     raiz.appendChild(visor.elemento);
     contenedor.appendChild(raiz);
+
+    function limpiarPreview() {
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+        archivoPendiente = null;
+        previewCaja.replaceChildren();
+        form.reset();
+        form.classList.add('oculto');
+        Object.values(inputsCaptura).forEach((inp) => {
+            inp.value = '';
+        });
+    }
+
+    function seleccionarArchivo(archivo) {
+        if (!archivo) return;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+
+        archivoPendiente = archivo;
+        previewUrl = URL.createObjectURL(archivo);
+        previewCaja.replaceChildren();
+
+        const esVid = Boolean(archivo.type?.startsWith('video/')) || esVideo(archivo.name);
+        if (esVid) {
+            const vid = document.createElement('video');
+            vid.src = previewUrl;
+            vid.muted = true;
+            vid.playsInline = true;
+            vid.controls = true;
+            vid.className = 'gal-preview-medio';
+            previewCaja.appendChild(vid);
+        } else {
+            const img = document.createElement('img');
+            img.src = previewUrl;
+            img.alt = 'Vista previa del recuerdo';
+            img.className = 'gal-preview-medio';
+            previewCaja.appendChild(img);
+        }
+
+        form.elements.takenOn.value = hoyISO();
+        estadoEl.textContent = '';
+        form.classList.remove('oculto');
+        form.elements.caption.focus();
+    }
+
+    raiz.querySelectorAll('[data-accion]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!haySesion()) return;
+            inputsCaptura[btn.dataset.accion]?.click();
+        });
+    });
+
+    Object.values(inputsCaptura).forEach((inp) => {
+        inp.addEventListener('change', () => {
+            const archivo = inp.files?.[0];
+            if (archivo) seleccionarArchivo(archivo);
+        });
+    });
+
+    btnCancelar.addEventListener('click', () => {
+        estadoEl.textContent = '';
+        limpiarPreview();
+    });
 
     function aplicarOrden() {
         vista = ordenarFotos(fotos, ordenActual);
@@ -94,7 +205,7 @@ export async function montar(contenedor) {
             const p = document.createElement('p');
             p.className = 'gal-mensaje';
             p.textContent = haySesion()
-                ? 'Todavía no hay recuerdos. ¡Subí la primera foto o video!'
+                ? 'Todavía no hay recuerdos. ¡Tomá o subí la primera foto o video!'
                 : 'Todavía no hay recuerdos en esta galería.';
             grilla.appendChild(p);
             return;
@@ -213,18 +324,16 @@ export async function montar(contenedor) {
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!haySesion()) return;
-
-        const archivo = form.elements.archivo.files[0];
-        if (!archivo) return;
+        if (!haySesion() || !archivoPendiente) return;
 
         const submitBtn = form.querySelector('.gal-btn-subir');
         submitBtn.disabled = true;
+        btnCancelar.disabled = true;
         estadoEl.textContent = 'Preparando...';
 
         try {
             const { data, error } = await subirMedio({
-                archivo,
+                archivo: archivoPendiente,
                 caption: form.elements.caption.value,
                 takenOn: form.elements.takenOn.value || null,
                 fotosExistentes: fotos,
@@ -237,15 +346,12 @@ export async function montar(contenedor) {
 
             fotos = [...fotos, data];
             aplicarOrden();
-            form.reset();
-            estadoEl.textContent = '¡Recuerdo guardado!';
-            setTimeout(() => {
-                estadoEl.textContent = '';
-            }, 3000);
+            limpiarPreview();
         } catch (err) {
             estadoEl.textContent = `Error: ${err.message}`;
         } finally {
             submitBtn.disabled = false;
+            btnCancelar.disabled = false;
         }
     });
 
@@ -260,7 +366,9 @@ export async function montar(contenedor) {
     });
 
     const cancelarSesion = alCambiarSesion(() => {
-        form.classList.toggle('oculto', !haySesion());
+        const logueado = haySesion();
+        seccionCaptura.classList.toggle('oculto', !logueado);
+        if (!logueado) limpiarPreview();
         pintar();
     });
 
@@ -282,6 +390,7 @@ export async function montar(contenedor) {
 
     return () => {
         if (relojRetratos) clearInterval(relojRetratos);
+        limpiarPreview();
         cancelarSesion();
         visor.destruir();
         if (canal) supabase.removeChannel(canal);

@@ -81,7 +81,60 @@
     color: #211409;
 }
 
-/* Formulario de subida en roble y pergamino (solo con sesión) */
+/* Barra inmediata de captura (tomar foto, grabar video, subir) */
+.gal-captura {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.gal-captura.oculto {
+    display: none;
+}
+
+.gal-captura-botones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.gal-accion-btn {
+    appearance: none;
+    padding: 10px 10px;
+    border-radius: 4px;
+    border: 2px solid #9a6a1c;
+    background: linear-gradient(180deg, #3a2614 0%, #24160b 100%);
+    color: var(--hp-oro-claro);
+    font-family: var(--hp-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+    transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.gal-accion-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--hp-oro-claro);
+}
+
+.gal-accion-btn--subir {
+    background: linear-gradient(180deg, #2f7a53, #1f5438);
+    border-color: #d4ae5e;
+}
+
+.gal-input-oculto {
+    display: none;
+}
+
+/* Formulario de confirmación con vista previa en pergamino */
 .gal-form {
     position: relative;
     z-index: 1;
@@ -101,23 +154,68 @@
     display: none;
 }
 
-.gal-form-cabecera h3 {
-    margin: 0;
-    font-family: var(--hp-display);
-    font-size: 0.96rem;
-    color: #2f1d10;
+.gal-preview-fila {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 14px;
+    align-items: start;
 }
 
-.gal-form-pista {
-    font-size: 0.88rem;
-    font-style: italic;
-    color: #5a3f25;
+.gal-preview-caja {
+    width: 112px;
+    aspect-ratio: 4 / 5;
+    border: 3px solid #170e07;
+    background: #170e07;
+    overflow: hidden;
+    border-radius: 2px;
+}
+
+.gal-preview-medio {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 .gal-form-campos {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    display: flex;
+    flex-direction: column;
     gap: 10px;
+}
+
+.gal-form-acciones {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gal-btn-cancelar {
+    appearance: none;
+    padding: 8px 12px;
+    border-radius: 3px;
+    border: 1.5px solid #6a4526;
+    background: rgba(255, 250, 240, 0.72);
+    color: #2f1d10;
+    font-family: var(--hp-display);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: 520px) {
+    .gal-captura-botones {
+        grid-template-columns: 1fr;
+    }
+
+    .gal-preview-fila {
+        grid-template-columns: 1fr;
+    }
+
+    .gal-preview-caja {
+        width: 100%;
+        max-height: 220px;
+        aspect-ratio: auto;
+    }
 }
 
 .gal-campo {
