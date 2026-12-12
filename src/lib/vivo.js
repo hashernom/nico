@@ -34,9 +34,11 @@ export function suscribirEnVivo(tabla, alCambiar) {
             if (estado === 'SUBSCRIBED') alCambiar();
         });
 
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) alCambiar();
-    });
+    if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) alCambiar();
+        });
+    }
 
     return canal;
 }
