@@ -29,7 +29,8 @@ export const APPS = [
         descripcion: 'Calendario ilustrado de recuerdos',
         mundo: 'Jardín ilustrado',
         conNovedades: false,
-        icono: ICONOS_APPS.jardin
+        icono: ICONOS_APPS.jardin,
+        cargar: () => import('../apps/jardin/index.js')
     },
     {
         id: 'eventos',
@@ -37,7 +38,8 @@ export const APPS = [
         descripcion: 'Línea de tiempo de momentos',
         mundo: 'Stardew Valley',
         conNovedades: true,
-        icono: ICONOS_APPS.eventos
+        icono: ICONOS_APPS.eventos,
+        cargar: () => import('../apps/eventos/index.js')
     },
     {
         id: 'todos',
@@ -45,7 +47,8 @@ export const APPS = [
         descripcion: 'Lista compartida en vivo',
         mundo: 'Stardew Valley',
         conNovedades: true,
-        icono: ICONOS_APPS.todos
+        icono: ICONOS_APPS.todos,
+        cargar: () => import('../apps/todos/index.js')
     },
     {
         id: 'cartas',

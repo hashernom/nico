@@ -424,7 +424,7 @@
     -webkit-backdrop-filter: blur(8px);
     display: flex;
     flex-direction: column;
-    color: var(--hp-crema);
+    color: var(--hp-crema, #f2e3bd);
     padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
 }
 
@@ -440,10 +440,10 @@
 }
 
 .hp-visor-contador {
-    font-family: var(--hp-display);
+    font-family: var(--hp-display, 'Cinzel', Georgia, serif);
     font-size: 0.84rem;
     letter-spacing: 0.08em;
-    color: var(--hp-oro-claro);
+    color: var(--hp-oro-claro, #ffe59a);
     font-variant-numeric: tabular-nums;
 }
 
@@ -454,7 +454,7 @@
     border-radius: 4px;
     border: 1.5px solid #e3ab3a;
     background: linear-gradient(180deg, #a8283f, #6e1420);
-    color: var(--hp-oro-claro);
+    color: var(--hp-oro-claro, #ffe59a);
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -482,7 +482,7 @@
 .hp-visor-img,
 .hp-visor-video {
     max-width: min(86vw, 940px);
-    max-height: 70dvh;
+    max-height: 62dvh;
     border: 5px solid #170e07;
     background: #170e07;
     display: block;
@@ -497,7 +497,7 @@
     border-radius: 4px;
     border: 1.5px solid rgba(227, 171, 58, 0.65);
     background: rgba(24, 16, 10, 0.82);
-    color: var(--hp-oro-claro);
+    color: var(--hp-oro-claro, #ffe59a);
     font-size: 1.9rem;
     line-height: 1;
     cursor: pointer;
@@ -519,7 +519,7 @@
     margin: 0;
     font-size: 1.18rem;
     font-style: italic;
-    color: var(--hp-crema);
+    color: var(--hp-crema, #f2e3bd);
     max-width: 60ch;
 }
 
@@ -528,7 +528,7 @@
     align-items: center;
     gap: 10px;
     font-size: 0.88rem;
-    color: var(--hp-crema-suave);
+    color: var(--hp-crema-suave, #d8ccb0);
 }
 
 @media (max-width: 420px) {
