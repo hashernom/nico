@@ -98,7 +98,24 @@ export function crearGadgetsAero() {
         presenciaCard.hidden = false;
     }
 
-    banda.append(visitasCard, presenciaCard);
+    // ── Gadget 3: Aviso offline (PWA) ────────────────────────
+    const offlineCard = document.createElement('section');
+    offlineCard.className = 'aero-gadget aero-gadget--offline';
+    offlineCard.setAttribute('role', 'status');
+    offlineCard.setAttribute('aria-live', 'polite');
+    offlineCard.innerHTML = `
+      <span class="offline-punto" aria-hidden="true"></span>
+      <span>Sin conexión · los datos necesitan internet</span>
+    `;
+
+    function actualizarConexion() {
+        offlineCard.hidden = navigator.onLine;
+    }
+    actualizarConexion();
+    window.addEventListener('online', actualizarConexion);
+    window.addEventListener('offline', actualizarConexion);
+
+    banda.append(visitasCard, presenciaCard, offlineCard);
 
     // Arrancar datos en vivo
     alCambiarSesion(async (sesion) => {

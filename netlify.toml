@@ -4,18 +4,30 @@
 
 # El HTML nunca se cachea sin revalidar: si no, un navegador puede quedarse
 # sirviendo un index.html viejo que apunta a bundles con hash que Netlify ya
-# no tiene (porque un deploy nuevo los reemplazó). "no-cache" no es "no
-# guardar nada": el navegador igual guarda una copia, pero SIEMPRE le
-# pregunta al servidor si sigue vigente antes de usarla.
+# no tiene (porque un deploy nuevo los reemplazó).
 [[headers]]
   for = "/*.html"
   [headers.values]
     Cache-Control = "no-cache, must-revalidate"
 
-# Los assets de Vite sí llevan hash en el nombre (index-B1TPECkK.js): un
-# cambio en el contenido siempre produce un nombre de archivo distinto, así
-# que cachearlos "para siempre" es seguro y no hay riesgo de servir algo
-# viejo con ese nombre.
+# Service worker y manifest de la PWA también revalidan siempre para que
+# el autoUpdate entregue versiones nuevas sin reinstalar.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
+  for = "/registerSW.js"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+# Los assets de Vite sí llevan hash en el nombre: cachearlos "para siempre" es seguro.
 [[headers]]
   for = "/assets/*"
   [headers.values]

@@ -1,6 +1,54 @@
 import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+    plugins: [
+        VitePWA({
+            strategies: 'generateSW',
+            registerType: 'autoUpdate',
+            includeAssets: [
+                'favicon.svg',
+                'apple-touch-icon.png',
+                'img/aero-wallpaper-desktop.webp',
+                'img/aero-wallpaper-mobile.webp'
+            ],
+            manifest: {
+                name: 'Nosotros · Escritorio',
+                short_name: 'Nosotros',
+                description: 'Nuestro escritorio Frutiger Aero compartido',
+                lang: 'es',
+                display: 'standalone',
+                orientation: 'portrait',
+                theme_color: '#0a78c8',
+                background_color: '#0a78c8',
+                icons: [
+                    {
+                        src: 'pwa-192x192.png',
+                        sizes: '192x192',
+                        type: 'image/png'
+                    },
+                    {
+                        src: 'pwa-512x512.png',
+                        sizes: '512x512',
+                        type: 'image/png'
+                    },
+                    {
+                        src: 'pwa-512x512.png',
+                        sizes: '512x512',
+                        type: 'image/png',
+                        purpose: 'any maskable'
+                    }
+                ]
+            },
+            workbox: {
+                // Solo se precachea la app (HTML, JS, CSS, fuentes, íconos, wallpapers).
+                // Supabase, TMDB y /api/* nunca se cachean.
+                globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+                navigateFallbackDenylist: [/^\/api\//],
+                cleanupOutdatedCaches: true
+            }
+        })
+    ],
     server: {
         port: 5173
     },
