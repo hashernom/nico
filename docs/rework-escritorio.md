@@ -134,6 +134,14 @@ Netlify publica hoy `harry-potter`. **Esta rama no se publica sola.** Cuando est
 decide con Santiago si se mergea a `harry-potter` o si se cambia la rama de producción en
 Netlify. Mientras tanto, los deploy previews de Netlify sirven para probar en el celular.
 
+### Estado del terreno (nodo 01 hecho, sin diseño)
+Se borró todo el front y también los módulos que mezclaban datos y DOM (`features/*`,
+`jardin/visitas.js`, `jardin/novedades.js`). Su lógica se rescata desde el historial cuando se
+arme `src/datos/`: está intacta en el commit `bb08565` (punta de `harry-potter`). Quedan en
+`src/lib` solo `supabase`, `auth`, `imagen`, `vivo`, `autores` y `presencia`. Vitest ya corre
+(`npm test`). Fechas del Tiempo que no se pueden perder: **se conocieron el 4 de abril de 2025**;
+el de casados (21 de febrero de 2026) está **pausado en cero** a pedido.
+
 ## Plan e hitos
 
 Base: tabla inicial (sin historial de calibración). Horas = horas del dev (preparar,
