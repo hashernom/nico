@@ -1,4 +1,14 @@
 // Punto de entrada del rework "Escritorio Aero" (ver docs/rework-escritorio.md).
-// Terreno limpio: todavía no hay diseño ni escritorio. Lo que queda en src/lib
-// es la lógica que se conserva del sitio anterior (Supabase, sesión, imágenes,
-// reintentos/realtime, autores, presencia).
+
+import { setupAuth } from './lib/auth.js';
+import { montarEscritorio } from './escritorio/escritorio.js';
+
+async function iniciar() {
+    const raiz = document.getElementById('app');
+    if (!raiz) return;
+
+    montarEscritorio(raiz);
+    await setupAuth();
+}
+
+iniciar();
