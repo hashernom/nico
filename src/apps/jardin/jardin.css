@@ -1,291 +1,375 @@
 /* ==========================================================================
-   APP 09: JARDÍN — Calendario botánico ilustrado de fotos (NO pixel art)
-   Acuarela botánica luminosa, tallo cronológico y brotes de recuerdos.
+   APP 09: JARDÍN — Pradera vista desde arriba con scroll horizontal cronológico
+   Cada recuerdo es una flor ilustrada (pétalos radiales, hojas, centro foto).
+   NO pixel art: estética botánica luminosa y orgánica.
    ========================================================================== */
 
 .app-jardin {
+    height: 100%;
     min-height: 100%;
-    padding: 22px 16px 38px;
-    background:
-        radial-gradient(65% 32% at 15% 0%, rgba(255, 224, 236, 0.55), transparent 65%),
-        radial-gradient(60% 35% at 88% 8%, rgba(206, 238, 196, 0.6), transparent 68%),
-        linear-gradient(180deg, #faf7ef 0%, #f1f6e8 55%, #e8f2df 100%);
-    color: #253622;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #3d752e;
+    color: #ffffff;
     font-family: 'EB Garamond', Georgia, serif;
 }
 
-.jar-cabecera {
-    max-width: 780px;
-    margin: 0 auto 22px;
-    text-align: center;
+/* Cabecera botánica translúcida sobre el jardín */
+.jar-barra {
+    padding: 12px 16px 10px;
+    background: linear-gradient(180deg, rgba(24, 56, 20, 0.9) 0%, rgba(34, 74, 28, 0.82) 100%);
+    border-bottom: 1px solid rgba(212, 240, 190, 0.3);
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 6px;
+    gap: 8px;
+    flex-shrink: 0;
 }
 
-.jar-cabecera-deco {
+.jar-titulos {
     display: flex;
-    align-items: center;
-    gap: 6px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 14px;
 }
 
-.jar-cabecera h2 {
+.jar-titulos h2 {
     margin: 0;
-    font-size: clamp(1.6rem, 4.8vw, 2.15rem);
+    font-size: clamp(1.28rem, 4vw, 1.65rem);
     font-weight: 700;
-    color: #1f3b22;
-    letter-spacing: -0.01em;
+    color: #f7fce9;
 }
 
-.jar-cabecera p {
+.jar-titulos p {
     margin: 0;
-    font-size: 1.06rem;
+    font-size: 0.94rem;
     font-style: italic;
-    color: #4b6546;
+    color: #cfe8be;
 }
 
 .jar-indice {
-    margin-top: 10px;
-    width: 100%;
     display: flex;
-    gap: 7px;
+    gap: 6px;
     overflow-x: auto;
-    padding: 4px 2px 6px;
-    justify-content: safe center;
+    padding-bottom: 2px;
 }
 
 .jar-mes-chip {
     appearance: none;
     flex-shrink: 0;
-    padding: 6px 13px;
+    padding: 4px 12px;
     border-radius: 999px;
-    border: 1px solid #b5cfb0;
-    background: rgba(255, 255, 255, 0.85);
-    color: #2b4b28;
+    border: 1px solid rgba(220, 245, 202, 0.45);
+    background: rgba(255, 255, 255, 0.14);
+    color: #f4fae8;
     font-family: 'Segoe UI', 'Selawik', system-ui, sans-serif;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    transition: background 0.15s ease;
 }
 
 .jar-mes-chip:hover {
-    background: #dff0d8;
-    border-color: #6b9e52;
-    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.28);
 }
 
-/* Sendero botánico con tallo verde vertical */
-.jar-sendero {
-    position: relative;
-    max-width: 780px;
-    margin: 0 auto;
-    padding-left: 26px;
+/* Pradera cenital con scroll horizontal cronológico */
+.jar-pradera-scroll {
+    flex: 1;
+    min-height: 360px;
+    overflow-x: auto;
+    overflow-y: hidden;
     display: flex;
-    flex-direction: column;
-    gap: 28px;
+    align-items: stretch;
+    scroll-behavior: smooth;
+    /* Textura de césped visto desde arriba con claros de sol y musgo */
+    background:
+        radial-gradient(260px 180px at 18% 24%, rgba(196, 245, 134, 0.28), transparent 72%),
+        radial-gradient(300px 220px at 72% 74%, rgba(182, 236, 120, 0.24), transparent 74%),
+        radial-gradient(3px 3px at 12px 18px, rgba(255, 255, 220, 0.22) 50%, transparent 55%),
+        radial-gradient(2.5px 2.5px at 44px 38px, rgba(30, 68, 22, 0.28) 50%, transparent 55%),
+        linear-gradient(180deg, #4f8e39 0%, #5da142 48%, #478332 100%);
+    background-size: 520px 100%, 600px 100%, 72px 72px, 64px 64px, 100% 100%;
+    background-attachment: local;
 }
 
-.jar-sendero::before {
-    content: '';
-    position: absolute;
-    left: 19px;
-    top: 22px;
-    bottom: 22px;
-    width: 3px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, #98c47e 0%, #6b9e52 50%, #98c47e 100%);
-}
-
-.jar-capitulo {
+.jar-pradera-pista {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    scroll-margin-top: 16px;
-}
-
-.jar-mes-head {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-left: -28px;
+    gap: 28px;
+    padding: 46px 48px;
+    min-width: 100%;
+    width: max-content;
 }
 
-.jar-mes-flor {
+/* Sendero de tierra y piedritas que serpentea horizontalmente por el jardín */
+.jar-pradera-pista::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 46px;
+    transform: translateY(-50%);
+    background:
+        repeating-linear-gradient(
+            90deg,
+            rgba(235, 214, 174, 0.45) 0 42px,
+            rgba(210, 184, 138, 0.26) 42px 66px
+        );
+    border-top: 2px dashed rgba(246, 235, 206, 0.42);
+    border-bottom: 2px dashed rgba(246, 235, 206, 0.42);
+    pointer-events: none;
+}
+
+/* Letrero de madera botánico para cada mes */
+.jar-letrero-mes {
     position: relative;
-    z-index: 1;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: #ffffff;
-    border: 2px solid #c6ddb8;
-    box-shadow: 0 4px 12px rgba(45, 82, 38, 0.16);
+    z-index: 2;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 6px;
+    scroll-margin-left: 24px;
+}
+
+.jar-letrero-tabla {
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #8b5a2b 0%, #68401c 100%);
+    border: 2px solid #d7b27c;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 240, 210, 0.35),
+        0 8px 18px rgba(18, 42, 14, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+}
+
+.jar-letrero-tabla strong {
+    font-size: 1.05rem;
+    color: #fff6e0;
+}
+
+.jar-letrero-tabla span {
+    font-family: 'Segoe UI', 'Selawik', system-ui, sans-serif;
+    font-size: 0.72rem;
+    color: #e6cfa3;
+}
+
+.jar-letrero-estaca {
+    width: 10px;
+    height: 22px;
+    background: linear-gradient(90deg, #5c3718, #7d4d24, #4a2a10);
+    border-radius: 0 0 4px 4px;
+    box-shadow: 0 4px 8px rgba(16, 36, 12, 0.4);
+}
+
+/* Cada flor vista desde arriba */
+.jar-flor-hito {
+    position: relative;
+    z-index: 2;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 4px;
+    flex-shrink: 0;
+    width: 186px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transform: translateY(var(--y, 0px));
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jar-flor-hito:hover {
+    transform: translateY(calc(var(--y, 0px) - 8px)) scale(1.05);
+    z-index: 4;
+}
+
+.jar-flor-cabeza {
+    position: relative;
+    width: 176px;
+    height: 176px;
     display: grid;
     place-items: center;
-    flex-shrink: 0;
+    transform: rotate(var(--rot, 0deg));
+    filter: drop-shadow(0 12px 16px rgba(16, 44, 12, 0.44));
+    transition: transform 0.25s ease;
 }
 
-.jar-flor-svg {
-    width: 36px;
-    height: 36px;
+.jar-flor-hito:hover .jar-flor-cabeza {
+    transform: rotate(0deg);
+}
+
+.jar-corola-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     display: block;
 }
 
-.jar-mes-head h3 {
-    margin: 0;
-    font-size: 1.32rem;
-    font-weight: 700;
-    color: #1f3b22;
-}
-
-.jar-mes-conteo {
-    font-family: 'Segoe UI', 'Selawik', system-ui, sans-serif;
-    font-size: 0.78rem;
-    color: #53704d;
-}
-
-.jar-cama {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
-    gap: 12px;
-}
-
-.jar-brote {
-    appearance: none;
-    border: 1px solid #d5e2cc;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.92);
-    padding: 7px 7px 9px;
-    box-shadow: 0 6px 18px rgba(40, 74, 34, 0.1);
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    text-align: left;
-    cursor: pointer;
-    color: #253622;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.jar-brote:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 24px rgba(40, 74, 34, 0.18);
-}
-
-.jar-brote-marco {
+/* Centro circular de la flor: contiene el recuerdo (foto o video) */
+.jar-flor-centro {
     position: relative;
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    border-radius: 10px;
+    z-index: 1;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
     overflow: hidden;
-    background: #dce8d3;
+    border: 3px solid #fffdf2;
+    box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.25),
+        0 2px 8px rgba(34, 58, 20, 0.35);
+    background: #274a1e;
 }
 
-.jar-brote-medio {
+.jar-flor-medio {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
 }
 
-.jar-video-tag {
+.jar-flor-play {
     position: absolute;
-    left: 6px;
-    bottom: 6px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: rgba(31, 59, 34, 0.86);
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(18, 38, 14, 0.38);
     color: #ffffff;
-    font-family: 'Segoe UI', 'Selawik', system-ui, sans-serif;
-    font-size: 0.68rem;
-    font-weight: 600;
+    font-size: 1.2rem;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
 }
 
-.jar-brote-pie {
+/* Etiqueta botánica bajo cada flor */
+.jar-flor-etiqueta {
+    max-width: 174px;
+    padding: 5px 11px;
+    border-radius: 10px;
+    background: rgba(255, 252, 242, 0.94);
+    border: 1px solid rgba(132, 168, 108, 0.65);
+    box-shadow: 0 4px 12px rgba(16, 40, 12, 0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    text-align: center;
+}
+
+.jar-flor-caption {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #21381c;
+    max-width: 154px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.jar-flor-meta {
+    font-family: 'Segoe UI', 'Selawik', system-ui, sans-serif;
+    font-size: 0.68rem;
+    color: #54704a;
+}
+
+/* Barra inferior de navegación horizontal */
+.jar-controles {
+    padding: 8px 14px;
+    background: linear-gradient(180deg, rgba(30, 66, 24, 0.9), rgba(20, 48, 16, 0.95));
+    border-top: 1px solid rgba(212, 240, 190, 0.28);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    padding: 0 3px;
-}
-
-.jar-brote-caption {
-    font-size: 0.94rem;
-    line-height: 1.2;
-    color: #253622;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-}
-
-.jar-autor {
+    gap: 10px;
     flex-shrink: 0;
-    padding: 1px 7px;
+}
+
+.jar-flecha {
+    appearance: none;
+    padding: 5px 12px;
     border-radius: 999px;
+    border: 1px solid rgba(220, 245, 202, 0.45);
+    background: rgba(255, 255, 255, 0.14);
+    color: #f4fae8;
     font-family: 'Segoe UI', 'Selawik', system-ui, sans-serif;
-    font-size: 0.68rem;
-    font-weight: 700;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-.jar-autor--santi {
-    background: #dff0fc;
-    color: #1c5382;
+.jar-flecha:hover {
+    background: rgba(255, 255, 255, 0.26);
 }
 
-.jar-autor--nico {
-    background: #fce4ef;
-    color: #8c2653;
+.jar-pista-scroll {
+    font-size: 0.86rem;
+    font-style: italic;
+    color: #cfe8be;
+    text-align: center;
 }
 
 .jar-mensaje,
 .jar-error {
-    text-align: center;
-    padding: 32px 12px;
-    font-size: 1.08rem;
+    margin: 0 auto;
+    padding: 24px;
+    font-size: 1.1rem;
     font-style: italic;
-    color: #4b6546;
+    color: #f4fae8;
+    text-align: center;
 }
 
 .jar-reintentar {
     margin-top: 8px;
     padding: 7px 14px;
     border-radius: 999px;
-    border: 1px solid #6b9e52;
-    background: #4e8a20;
+    border: 1px solid #d4f0be;
+    background: #2f5e24;
     color: #ffffff;
-    font-family: 'Segoe UI', 'Selawik', system-ui, sans-serif;
-    font-size: 0.84rem;
     cursor: pointer;
 }
 
-@media (max-width: 420px) {
-    .app-jardin {
-        padding: 16px 10px 28px;
+@media (max-width: 520px) {
+    .jar-pradera-pista {
+        gap: 18px;
+        padding: 36px 24px;
     }
 
-    .jar-sendero {
-        padding-left: 20px;
+    .jar-flor-hito {
+        width: 158px;
     }
 
-    .jar-sendero::before {
-        left: 14px;
+    .jar-flor-cabeza {
+        width: 150px;
+        height: 150px;
     }
 
-    .jar-mes-head {
-        margin-left: -24px;
+    .jar-flor-centro {
+        width: 70px;
+        height: 70px;
     }
 
-    .jar-cama {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 9px;
+    .jar-pista-scroll {
+        display: none;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .jar-brote,
-    .jar-mes-chip {
+    .jar-pradera-scroll {
+        scroll-behavior: auto;
+    }
+
+    .jar-flor-hito,
+    .jar-flor-cabeza {
         transition: none;
     }
 }
