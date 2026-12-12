@@ -2,6 +2,14 @@
   command = "npm run build"
   publish = "dist"
 
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/api/pelis"
+  to = "/.netlify/functions/pelis"
+  status = 200
+
 # El HTML nunca se cachea sin revalidar: si no, un navegador puede quedarse
 # sirviendo un index.html viejo que apunta a bundles con hash que Netlify ya
 # no tiene (porque un deploy nuevo los reemplazó).

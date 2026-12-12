@@ -65,7 +65,8 @@ export const APPS = [
         descripcion: 'Nuestras canciones en reproductor retro',
         mundo: 'Windows retro',
         conNovedades: true,
-        icono: ICONOS_APPS.musica
+        icono: ICONOS_APPS.musica,
+        cargar: () => import('../apps/musica/index.js')
     },
     {
         id: 'pelis',
@@ -73,7 +74,8 @@ export const APPS = [
         descripcion: 'Lista para ver juntos',
         mundo: 'Netflix retro',
         conNovedades: true,
-        icono: ICONOS_APPS.pelis
+        icono: ICONOS_APPS.pelis,
+        cargar: () => import('../apps/pelis/index.js')
     }
 ];
 
