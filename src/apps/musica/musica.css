@@ -59,6 +59,41 @@
     color: #a8d5f7;
 }
 
+.wmp-ribbon-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.wmp-toggle {
+    display: inline-flex;
+    padding: 2px;
+    gap: 2px;
+    border-radius: 999px;
+    background: rgba(4, 12, 24, 0.62);
+    border: 1px solid rgba(168, 220, 255, 0.35);
+}
+
+.wmp-toggle-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #b8dcfa;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+.wmp-toggle-btn.activo {
+    background: linear-gradient(180deg, #62d0ff, #1578c7);
+    border-color: rgba(214, 246, 255, 0.75);
+    color: #ffffff;
+}
+
 .wmp-pill-btn {
     appearance: none;
     padding: 5px 12px;
@@ -577,9 +612,517 @@
     }
 }
 
+/* Alternancia estructural real entre Vista WMP 11 y Vista Y2K Diva */
+.vista-wmp {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.vista-diva {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+}
+
+.app-musica[data-estilo='diva'] .vista-wmp {
+    display: none;
+}
+
+.app-musica[data-estilo='diva'] .vista-diva {
+    display: flex;
+}
+
+/* ==========================================================================
+   MODO 2: Y2K GOTH MEAN GIRL · SEX AND THE CITY (REDISEÑO ESTRUCTURAL TOTAL)
+   Reproductor portátil cromado con pedrería + CD holográfico giratorio +
+   cinta Burn Book + collage de tarjetas inclinadas en terciopelo y cromo.
+   ========================================================================== */
+
+.app-musica[data-estilo='diva'] {
+    background: #0d030c;
+    color: #fff0f8;
+}
+
+.app-musica[data-estilo='diva'] .wmp-ribbon {
+    background:
+        linear-gradient(180deg, #ff64b8 0%, #c90f73 48%, #730440 52%, #3a0322 100%);
+    border-bottom: 2px solid #ffd6ec;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        0 4px 16px rgba(255, 30, 138, 0.45);
+}
+
+.app-musica[data-estilo='diva'] .wmp-logo-dot {
+    width: 16px;
+    height: 16px;
+    background: radial-gradient(circle at 35% 28%, #ffffff, #ffd6ec 45%, #ff1e8a 100%);
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 0 12px #ffffff;
+}
+
+.app-musica[data-estilo='diva'] .wmp-brand h2 {
+    font-family: 'Bebas Neue', Impact, sans-serif;
+    font-size: 1.45rem;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #1f0213, 0 0 12px rgba(255, 210, 238, 0.8);
+}
+
+.app-musica[data-estilo='diva'] .wmp-sub {
+    color: #ffe3f2;
+    font-family: 'EB Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 0.92rem;
+}
+
+.app-musica[data-estilo='diva'] .wmp-toggle {
+    background: #140310;
+    border: 1.5px solid #ffd1eb;
+}
+
+.app-musica[data-estilo='diva'] .wmp-toggle-btn {
+    color: #f7b5da;
+}
+
+.app-musica[data-estilo='diva'] .wmp-toggle-btn.activo {
+    background: linear-gradient(180deg, #ffffff 0%, #ffb3de 50%, #ff2d95 100%);
+    border-color: #ffffff;
+    color: #260218;
+}
+
+.app-musica[data-estilo='diva'] .wmp-pill-btn {
+    border: 1.5px solid #ffffff;
+    background: linear-gradient(180deg, #2d0622, #0d010a);
+    color: #ff9ed6;
+}
+
+.app-musica[data-estilo='diva'] .wmp-form {
+    background: #1b0416;
+    border-bottom: 2px solid #ff2d95;
+}
+
+.app-musica[data-estilo='diva'] .wmp-campo {
+    color: #ffb8df;
+}
+
+.app-musica[data-estilo='diva'] .wmp-campo input {
+    border-color: #ff4ca8;
+    background: #0a0108;
+}
+
+.app-musica[data-estilo='diva'] .wmp-btn-pri {
+    border-color: #ffffff;
+    background: linear-gradient(180deg, #ff70bd, #c90f73);
+}
+
+/* Cinta diagonal tipo revista Y2K / Mean Girls */
+.diva-ticker {
+    padding: 5px 12px;
+    background: repeating-linear-gradient(
+        -45deg,
+        #160412 0 14px,
+        #2b0722 14px 28px
+    );
+    border-bottom: 1.5px solid #ff4ca8;
+    text-align: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.86rem;
+    letter-spacing: 0.16em;
+    color: #ff9fd6;
+    white-space: nowrap;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+/* Fondo terciopelo goth-glam con leopardo rosa y destellos */
+.diva-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 18px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    background-color: #11030e;
+    background-image:
+        radial-gradient(60% 40% at 50% 8%, rgba(255, 30, 138, 0.28), transparent 68%),
+        radial-gradient(45% 45% at 88% 85%, rgba(255, 160, 218, 0.14), transparent 70%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130' viewBox='0 0 130 130'%3E%3Cg fill='%23ff2d95' fill-opacity='0.1'%3E%3Cellipse cx='26' cy='30' rx='11' ry='7' transform='rotate(-22 26 30)'/%3E%3Cellipse cx='92' cy='24' rx='9' ry='6' transform='rotate(18 92 24)'/%3E%3Cellipse cx='62' cy='72' rx='12' ry='7' transform='rotate(12 62 72)'/%3E%3Cellipse cx='106' cy='96' rx='9' ry='6' transform='rotate(-15 106 96)'/%3E%3Cellipse cx='22' cy='102' rx='8' ry='6' transform='rotate(25 22 102)'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='0.28'%3E%3Cpath d='M48 18 L50 23 L55 25 L50 27 L48 32 L46 27 L41 25 L46 23 Z'/%3E%3Cpath d='M104 58 L105.5 62 L109.5 63.5 L105.5 65 L104 69 L102.5 65 L98.5 63.5 L102.5 62 Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 100% 100%, 100% 100%, 130px 130px;
+}
+
+/* Reproductor portátil cromado con pedrería (estructura completamente nueva) */
+.diva-deck {
+    position: relative;
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 20px;
+    border-radius: 24px;
+    background:
+        linear-gradient(135deg, #f5f0f8 0%, #b8adb9 24%, #ffffff 48%, #8f8096 72%, #f0e4f5 100%);
+    border: 2px solid #ffffff;
+    box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px rgba(48, 8, 36, 0.45),
+        0 16px 38px rgba(0, 0, 0, 0.7),
+        0 0 28px rgba(255, 45, 149, 0.35);
+    display: grid;
+    grid-template-columns: 152px 1fr;
+    gap: 18px;
+    align-items: center;
+}
+
+.diva-stud {
+    position: absolute;
+    font-size: 0.85rem;
+    color: #ff1e8a;
+    text-shadow: 0 0 6px #ffffff, 0 1px 2px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+}
+
+.s-tl { top: 8px; left: 11px; }
+.s-tr { top: 8px; right: 11px; }
+.s-bl { bottom: 8px; left: 11px; }
+.s-br { bottom: 8px; right: 11px; }
+
+/* CD holográfico giratorio */
+.diva-cd-caja {
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    padding: 6px;
+    background: linear-gradient(180deg, #2b0620, #0d010a);
+    border: 2.5px solid #ff5cb3;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.85), 0 0 16px rgba(255, 45, 149, 0.5);
+    display: grid;
+    place-items: center;
+}
+
+.diva-cd {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: conic-gradient(
+        from 0deg,
+        #ff2d95,
+        #ffe0f5,
+        #8fd8ff,
+        #ff8cd0,
+        #ffffff,
+        #c77dff,
+        #ff2d95
+    );
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 12px rgba(20, 2, 16, 0.45);
+}
+
+.diva-cd.girando {
+    animation: diva-girar 9s linear infinite;
+}
+
+@keyframes diva-girar {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+.diva-cd-sello {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff85c8, #b3085d 70%, #3a0220);
+    border: 3px solid #ffffff;
+    display: grid;
+    place-items: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+}
+
+/* Pantalla LCD negra-fucsia del deck Y2K */
+.diva-pantalla {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background:
+        radial-gradient(80% 60% at 80% 10%, rgba(255, 45, 149, 0.25), transparent 65%),
+        linear-gradient(180deg, #160413 0%, #090108 100%);
+    border: 2px solid #2b0a22;
+    box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.diva-lcd-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.diva-lcd-badge {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #ff1e8a;
+    color: #ffffff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+}
+
+.diva-lcd-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.96rem;
+    letter-spacing: 0.1em;
+    color: #ff9ed6;
+    font-variant-numeric: tabular-nums;
+}
+
+.diva-titulo {
+    margin: 0;
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: clamp(1.3rem, 3.5vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: #ffffff;
+    text-shadow: 0 0 12px rgba(255, 72, 165, 0.55);
+}
+
+.diva-cita {
+    margin: 0;
+    font-family: 'EB Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 1.04rem;
+    line-height: 1.38;
+    color: #ffc2e6;
+}
+
+.diva-deck-pie {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.diva-deck-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.diva-chrome-btn {
+    appearance: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid #ffffff;
+    background: linear-gradient(180deg, #ffffff, #c8bccd 55%, #8a7c91);
+    color: #240418;
+    font-size: 1.15rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+}
+
+.diva-heart-play {
+    appearance: none;
+    padding: 7px 18px;
+    border-radius: 999px;
+    border: 2px solid #ffe8f5;
+    background: linear-gradient(180deg, #ff8ad0 0%, #f01884 48%, #a60656 52%, #df187c 100%);
+    color: #ffffff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.88),
+        0 0 18px rgba(255, 45, 149, 0.85);
+}
+
+.diva-heart-play:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+.diva-heart-play:disabled,
+.diva-chrome-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.diva-autor-slot {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #ff9ed6;
+    letter-spacing: 0.04em;
+}
+
+/* Collage Burn Book de tarjetas de canciones */
+.diva-collage-wrap {
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.diva-collage-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1.5px dashed rgba(255, 110, 190, 0.45);
+    padding-bottom: 6px;
+}
+
+.diva-collage-head h3 {
+    margin: 0;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.35rem;
+    letter-spacing: 0.1em;
+    color: #ffd6ec;
+}
+
+.diva-collage-total {
+    font-size: 0.78rem;
+    color: #ff85c8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.diva-collage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.diva-card {
+    position: relative;
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.diva-card:hover,
+.diva-card.activa {
+    transform: rotate(0deg) translateY(-2px);
+}
+
+.diva-card-btn {
+    appearance: none;
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 10px;
+    background: linear-gradient(160deg, #28071f 0%, #140310 100%);
+    border: 1.5px solid rgba(255, 130, 198, 0.45);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    text-align: left;
+    cursor: pointer;
+    color: #fff0f8;
+}
+
+.diva-card.activa .diva-card-btn {
+    background: linear-gradient(160deg, #520c3d 0%, #24051b 100%);
+    border-color: #ffffff;
+    box-shadow: 0 0 18px rgba(255, 45, 149, 0.6);
+}
+
+.diva-card-num {
+    padding: 1px 7px;
+    border-radius: 3px;
+    background: #ff1e8a;
+    color: #ffffff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.84rem;
+    letter-spacing: 0.08em;
+}
+
+.diva-card-tit {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #ffffff;
+}
+
+.diva-card-nota {
+    margin: 0;
+    font-size: 0.84rem;
+    font-style: italic;
+    color: #f0b6d8;
+    line-height: 1.3;
+}
+
+.diva-card-pie {
+    margin-top: 2px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #ff85c8;
+}
+
+.diva-card-del {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid #ffb3de;
+    background: #2b0620;
+    color: #ffb3de;
+    cursor: pointer;
+}
+
+.diva-vacio {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-style: italic;
+    color: #f0b6d8;
+    padding: 24px;
+}
+
+@media (max-width: 620px) {
+    .diva-deck {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+        padding: 16px 14px;
+    }
+
+    .diva-pantalla {
+        width: 100%;
+    }
+
+    .diva-deck-pie {
+        justify-content: center;
+    }
+
+    .diva-collage {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .wmp-viz.activa .wmp-bar {
         animation: none;
         height: 48%;
+    }
+
+    .diva-cd.girando {
+        animation: none;
     }
 }

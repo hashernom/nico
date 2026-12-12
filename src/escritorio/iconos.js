@@ -5,38 +5,41 @@
 export const ORBE_INICIO_SVG = `
 <svg viewBox="0 0 56 56" class="orbe-svg" aria-hidden="true">
   <defs>
-    <radialGradient id="orbBase" cx="50%" cy="28%" r="72%">
-      <stop offset="0%" stop-color="#c9f4ff"/>
-      <stop offset="22%" stop-color="#4bb8f0"/>
-      <stop offset="56%" stop-color="#0d5ea8"/>
-      <stop offset="84%" stop-color="#062c5c"/>
-      <stop offset="100%" stop-color="#031733"/>
+    <radialGradient id="orbBase" cx="48%" cy="26%" r="74%">
+      <stop offset="0%" stop-color="#fff0f7"/>
+      <stop offset="22%" stop-color="#ff8cc8"/>
+      <stop offset="56%" stop-color="#d92b82"/>
+      <stop offset="86%" stop-color="#7a0e49"/>
+      <stop offset="100%" stop-color="#3d0524"/>
     </radialGradient>
     <radialGradient id="orbBottomGlow" cx="50%" cy="90%" r="48%">
-      <stop offset="0%" stop-color="#66f7ff" stop-opacity="0.95"/>
-      <stop offset="55%" stop-color="#19b8ff" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#19b8ff" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#ffc2e4" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#ff6bb8" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#ff6bb8" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="orbDome" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.94"/>
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.24"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="orbRim" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#eefcff"/>
-      <stop offset="50%" stop-color="#5cc8f5"/>
-      <stop offset="100%" stop-color="#06264a"/>
+      <stop offset="0%" stop-color="#fff5fa"/>
+      <stop offset="50%" stop-color="#ff9ed2"/>
+      <stop offset="100%" stop-color="#5c0836"/>
+    </linearGradient>
+    <linearGradient id="orbChrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#fff0f8"/>
+      <stop offset="100%" stop-color="#ffd1eb"/>
     </linearGradient>
   </defs>
   <circle cx="28" cy="28" r="25.5" fill="url(#orbBase)" stroke="url(#orbRim)" stroke-width="2"/>
   <circle cx="28" cy="28" r="24" fill="url(#orbBottomGlow)"/>
-  <g transform="translate(15 15) scale(1.08)">
-    <path d="M2 5.4 C5.4 3.4 8.5 3.6 11.2 5 L10.2 12 C7.5 10.7 4.7 10.6 1.2 12 Z" fill="#ff5a36" stroke="#ffd2c2" stroke-opacity="0.55" stroke-width="0.5"/>
-    <path d="M13 5.6 C16 6.9 19.2 7 22.3 5.4 L21.3 12.5 C18.3 13.9 15.2 13.7 12 12.4 Z" fill="#7be02c" stroke="#e4ffba" stroke-opacity="0.55" stroke-width="0.5"/>
-    <path d="M0.9 14.1 C4.3 12.6 7.3 12.7 10 14 L9 21 C6.4 19.7 3.6 19.6 0.1 21 Z" fill="#2cc2ff" stroke="#d1f5ff" stroke-opacity="0.55" stroke-width="0.5"/>
-    <path d="M11.8 14.4 C14.8 15.7 18 15.8 21.1 14.2 L20.1 21.3 C17.1 22.7 14 22.5 10.9 21.2 Z" fill="#ffd23f" stroke="#fff7c2" stroke-opacity="0.55" stroke-width="0.5"/>
+  <g fill="none" stroke="url(#orbChrome)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23.5 19.5 C18 18.5 15 21 15.5 24 C16 27 23.5 27 24 30.5 C24.5 34 20.5 36.5 15 35"/>
+    <path d="M29.5 36 V19.5 L40 36 V19.5"/>
   </g>
-  <ellipse cx="28" cy="14.5" rx="18.5" ry="10.5" fill="url(#orbDome)"/>
+  <ellipse cx="28" cy="14.5" rx="18.5" ry="10" fill="url(#orbDome)"/>
 </svg>`;
 
 export const ICONOS_APPS = {
