@@ -19,8 +19,6 @@ export function montarEscritorio(raiz) {
     const superficie = document.createElement('div');
     superficie.className = 'aero-superficie';
 
-    const gadgets = crearGadgetsAero();
-
     // ── Grilla de íconos del escritorio ──────────────────────
     const grilla = document.createElement('section');
     grilla.className = 'aero-grilla';
@@ -38,6 +36,10 @@ export function montarEscritorio(raiz) {
             barraApi?.setVentanaActiva(app);
             superficie.classList.toggle('con-ventana-abierta', Boolean(app));
         }
+    });
+
+    const gadgets = crearGadgetsAero({
+        alAbrirApp: (appId, origen) => ventanas.abrir(appId, origen)
     });
 
     barraApi = crearBarraTareas({

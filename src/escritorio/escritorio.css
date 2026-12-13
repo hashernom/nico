@@ -184,109 +184,393 @@ button {
     pointer-events: none;
 }
 
-.aero-gadget--visitas {
-    padding: 11px 14px 12px;
+.aero-gadgets-dupla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
     width: 100%;
 }
 
-.gadget-header {
-    position: relative;
+.aero-gadgets-estados {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 9px;
-}
-
-.gadget-titulo {
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: #e6f6ff;
-    text-shadow: 0 1px 3px rgba(0, 12, 28, 0.85);
-    text-transform: capitalize;
-}
-
-.gadget-visitas-filas {
-    position: relative;
-    display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
-.gadget-cargando,
-.gadget-error {
-    margin: 0;
-    font-size: 0.78rem;
-    color: #cfe9ff;
+.aero-gadgets-estados:empty {
+    display: none;
 }
 
-.visita-fila {
-    display: grid;
-    grid-template-columns: 44px 1fr 24px;
-    align-items: center;
-    gap: 9px;
+/* ── Gadget 1: Pecera Frutiger Aero (Santi y Nico) ─────────── */
+
+.aero-gadget--pecera {
+    padding: 5px;
+    height: 158px;
+    border-radius: 16px;
+    cursor: pointer;
+    user-select: none;
+    background: linear-gradient(180deg, rgba(215, 248, 255, 0.56) 0%, rgba(16, 98, 152, 0.62) 48%, rgba(6, 42, 76, 0.78) 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.7),
+        inset 0 -3px 10px rgba(4, 34, 68, 0.55),
+        0 10px 24px rgba(0, 22, 48, 0.45);
+    transition: transform 0.14s ease, box-shadow 0.2s ease;
 }
 
-.visita-nombre {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgba(0, 10, 24, 0.9);
+.aero-gadget--pecera::before {
+    display: none;
 }
 
-/* Barra de progreso líquida auténtica de Windows Vista / 7 con destello animado */
-.visita-barra-vista {
-    height: 15px;
-    padding: 1px;
-    border-radius: 3px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(220, 240, 255, 0.35));
-    border: 1px solid rgba(255, 255, 255, 0.42);
-    box-shadow: inset 0 1px 3px rgba(0, 12, 28, 0.5);
-    overflow: hidden;
+.aero-gadget--pecera:active {
+    transform: scale(0.985);
 }
 
-.visita-relleno {
+.pecera-agua {
     position: relative;
+    width: 100%;
     height: 100%;
-    border-radius: 2px;
+    border-radius: 11px;
     overflow: hidden;
-    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.visita-fila--santi .visita-relleno {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 18px;
     background:
-        repeating-linear-gradient(90deg, transparent 0 9px, rgba(255, 255, 255, 0.36) 9px 10.5px),
-        linear-gradient(180deg, #b8f2ff 0%, #3bbef5 44%, #0f8fd4 50%, #27b1f0 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 8px rgba(56, 189, 248, 0.55);
+        radial-gradient(ellipse 85% 45% at 50% 0%, rgba(112, 232, 255, 0.34) 0%, transparent 65%),
+        repeating-linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.03) 0px,
+            rgba(255, 255, 255, 0.03) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        linear-gradient(180deg, #09355c 0%, #052240 55%, #031528 100%);
+    box-shadow:
+        inset 0 0 18px rgba(0, 14, 34, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
-.visita-fila--nico .visita-relleno {
+/* Rayos cáusticos suaves sobre el agua */
+.pecera-rayos {
+    position: absolute;
+    inset: -12% -10% 18% -10%;
     background:
-        repeating-linear-gradient(90deg, transparent 0 9px, rgba(255, 255, 255, 0.36) 9px 10.5px),
-        linear-gradient(180deg, #d4f8a8 0%, #7ad848 44%, #45b324 50%, #65cc3b 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 8px rgba(101, 204, 59, 0.55);
+        repeating-linear-gradient(
+            112deg,
+            transparent 0 18px,
+            rgba(125, 211, 252, 0.12) 18px 28px,
+            transparent 28px 48px
+        );
+    filter: blur(2px);
+    opacity: 0.75;
+    animation: pecera-rayos-onda 7s ease-in-out infinite alternate;
+    pointer-events: none;
 }
 
-.visita-relleno::after {
-    content: "";
+@keyframes pecera-rayos-onda {
+    from { transform: translateX(-8px) skewX(-4deg); opacity: 0.5; }
+    to   { transform: translateX(10px) skewX(4deg); opacity: 0.85; }
+}
+
+/* Lienzo ASCII estilo asciiquarium */
+.pecera-ascii {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    padding: 0 4px;
+    font-family: 'Cascadia Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(0.56rem, 2.5vw, 0.72rem);
+    line-height: 1.24;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+    white-space: pre;
+    color: #bae6fd;
+    text-shadow: 0 0 6px rgba(56, 189, 248, 0.32);
+    pointer-events: none;
+}
+
+.ascii-ola {
+    color: #7dd3fc;
+    text-shadow: 0 0 8px rgba(125, 211, 252, 0.75);
+}
+
+.ascii-santi {
+    color: #ffb84d;
+    text-shadow: 0 0 8px rgba(255, 168, 52, 0.82);
+}
+
+.ascii-nico {
+    color: #ff8ed0;
+    text-shadow: 0 0 8px rgba(255, 118, 198, 0.85);
+}
+
+.ascii-burbuja {
+    color: #e0f7ff;
+    text-shadow: 0 0 6px rgba(186, 240, 255, 0.85);
+}
+
+.ascii-corazon {
+    color: #ff69b8;
+    text-shadow: 0 0 9px rgba(255, 105, 184, 0.95);
+}
+
+.ascii-miga {
+    color: #fde68a;
+    text-shadow: 0 0 6px rgba(253, 230, 138, 0.9);
+}
+
+.ascii-alga {
+    color: #4ade80;
+    text-shadow: 0 0 6px rgba(74, 222, 128, 0.55);
+}
+
+.ascii-arena {
+    color: #93c5fd;
+    opacity: 0.72;
+}
+
+/* Efecto onda al tocar el vidrio */
+.pecera-fx {
     position: absolute;
     inset: 0;
-    background: linear-gradient(105deg, transparent 22%, rgba(255, 255, 255, 0.72) 50%, transparent 78%);
-    animation: aero-sheen 2.4s linear infinite;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 3;
 }
 
-@keyframes aero-sheen {
-    from { transform: translateX(-100%); }
-    to   { transform: translateX(180%); }
+.pecera-onda {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    border: 1.8px solid rgba(186, 240, 255, 0.85);
+    box-shadow: 0 0 8px rgba(125, 211, 252, 0.8);
+    animation: pecera-onda-exp 0.65s ease-out forwards;
 }
 
-.visita-conteo {
-    font-size: 0.82rem;
+@keyframes pecera-onda-exp {
+    from { transform: scale(0.4); opacity: 0.95; }
+    to   { transform: scale(3.4); opacity: 0; }
+}
+
+/* Globito de mensaje */
+.pecera-globito {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translate(-50%, -6px) scale(0.9);
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(226, 246, 255, 0.88));
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    color: #0b3c66;
+    font-size: 0.68rem;
     font-weight: 700;
-    text-align: right;
-    color: #e6f6ff;
-    text-shadow: 0 1px 2px rgba(0, 10, 24, 0.9);
-    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(0, 24, 54, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 4;
+}
+
+.pecera-globito.visible {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
+/* Reflejo curvo de vidrio Frutiger Aero */
+.pecera-reflejo {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 36%, transparent 37%),
+        linear-gradient(128deg, rgba(255, 255, 255, 0.28) 0%, transparent 34%);
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.pecera-pie {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    padding: 4px 8px 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background: linear-gradient(180deg, transparent, rgba(3, 24, 48, 0.72));
+    pointer-events: none;
+}
+
+.pecera-titulo {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 14, 34, 0.95);
+}
+
+.pecera-pista {
+    font-size: 0.62rem;
+    color: rgba(212, 246, 255, 0.9);
+    text-shadow: 0 1px 2px rgba(0, 14, 34, 0.9);
+}
+
+/* ── Gadget 2: Marco "Recuerdo al azar" (Vista Photo Slideshow) */
+
+.aero-gadget--marco {
+    padding: 5px;
+    height: 158px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(44, 68, 96, 0.78) 0%, rgba(16, 28, 44, 0.88) 52%, rgba(8, 16, 28, 0.94) 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.6);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.58),
+        inset 0 -2px 6px rgba(0, 8, 20, 0.65),
+        0 10px 24px rgba(0, 14, 34, 0.5);
+}
+
+.aero-gadget--marco::before {
+    height: 32%;
+}
+
+.marco-bisel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #0a1829;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+}
+
+.marco-remache {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #94a3b8 65%, #334155);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    z-index: 4;
+    pointer-events: none;
+}
+
+.r-tl { top: 4px; left: 4px; }
+.r-tr { top: 4px; right: 4px; }
+.r-bl { bottom: 30px; left: 4px; }
+.r-br { bottom: 30px; right: 4px; }
+
+.marco-visor-btn {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    cursor: pointer;
+    display: block;
+}
+
+.marco-pantalla {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(145deg, #132c4a 0%, #0a192c 100%);
+    display: grid;
+    place-items: center;
+}
+
+.marco-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.36s ease, transform 0.36s ease;
+}
+
+.marco-img.cambiando {
+    opacity: 0.25;
+    transform: scale(1.03);
+}
+
+.marco-visor-btn:hover .marco-img {
+    transform: scale(1.04);
+}
+
+.marco-estado {
+    padding: 8px;
+    font-size: 0.7rem;
+    text-align: center;
+    color: rgba(214, 240, 255, 0.85);
+}
+
+.marco-cristal {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(132deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 36%, transparent 38%);
+    pointer-events: none;
+}
+
+.marco-barra {
+    position: relative;
+    z-index: 3;
+    height: 28px;
+    padding: 0 5px 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: linear-gradient(180deg, rgba(24, 48, 76, 0.86) 0%, rgba(10, 22, 38, 0.96) 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.26);
+}
+
+.marco-pie-texto {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #edf8ff;
+    text-shadow: 0 1px 2px rgba(0, 8, 20, 0.95);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.marco-btn-siguiente {
+    appearance: none;
+    width: 22px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(120, 198, 255, 0.26) 50%, rgba(45, 130, 210, 0.42) 100%);
+    color: #ffffff;
+    font-size: 0.82rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    transition: background 0.14s ease, transform 0.14s ease;
+}
+
+.marco-btn-siguiente:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(125, 211, 252, 0.45) 100%);
+}
+
+.marco-btn-siguiente:active {
+    transform: rotate(90deg) scale(0.92);
 }
 
 .aero-gadget--presencia {
@@ -1120,6 +1404,16 @@ button {
 /* ── Responsive: horizontal en celular ─────────────────────── */
 
 @media (max-height: 460px) and (orientation: landscape) {
+    .aero-gadgets-dupla {
+        max-width: 420px;
+        margin: 0 auto;
+    }
+
+    .aero-gadget--pecera,
+    .aero-gadget--marco {
+        height: 118px;
+    }
+
     .aero-grilla {
         max-width: 680px;
         grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -1144,11 +1438,28 @@ button {
     }
 
     .aero-gadgets {
-        width: 256px;
+        width: 248px;
         max-width: none;
         margin: 0;
         align-items: stretch;
         flex-shrink: 0;
+    }
+
+    .aero-gadgets-dupla {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .aero-gadget--pecera {
+        height: 164px;
+    }
+
+    .pecera-ascii {
+        font-size: 0.78rem;
+    }
+
+    .aero-gadget--marco {
+        height: 186px;
     }
 
     /* Íconos organizados en columnas verticales a la izquierda, como Windows 7 real */
@@ -1397,7 +1708,7 @@ button {
     .presencia-pulso,
     .aero-ventana,
     .menu-inicio,
-    .visita-relleno::after,
+    .pecera-rayos,
     .snos-boot-aurora,
     .snos-orbe-luz,
     .snos-emblema-svg,
@@ -1410,7 +1721,7 @@ button {
     .aero-app-icono,
     .orbe-btn,
     .aero-app-insignia,
-    .visita-relleno,
+    .marco-img,
     .snos-boot {
         transition: none;
     }
