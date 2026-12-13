@@ -28,13 +28,15 @@ export default async function handler(request) {
     destino.searchParams.set('include_adult', 'false');
     destino.searchParams.set('page', '1');
 
+    const headers = { Accept: 'application/json' };
+    if (token.includes('.')) {
+        headers.Authorization = `Bearer ${token}`;
+    } else {
+        destino.searchParams.set('api_key', token);
+    }
+
     try {
-        const resp = await fetch(destino.toString(), {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                Accept: 'application/json'
-            }
-        });
+        const resp = await fetch(destino.toString(), { headers });
 
         if (!resp.ok) {
             return Response.json(
