@@ -138,12 +138,14 @@ button {
     flex: 1;
     overflow-y: auto;
     padding:
-        calc(14px + env(safe-area-inset-top))
-        12px
+        calc(12px + env(safe-area-inset-top))
+        10px
         calc(var(--aero-barra-alto) + 20px + env(safe-area-inset-bottom));
     display: flex;
-    flex-direction: column;
-    gap: 16px;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
 }
 
 /* ── Gadgets Vista / 7 Sidebar (cristal ahumado + brillo) ──── */
@@ -152,9 +154,10 @@ button {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    width: 100%;
-    max-width: 420px;
-    margin: 0 auto;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 224px;
+    margin: 0;
 }
 
 .aero-gadget {
@@ -186,7 +189,7 @@ button {
 
 .aero-gadgets-dupla {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 10px;
     width: 100%;
 }
@@ -205,7 +208,7 @@ button {
 
 .aero-gadget--pecera {
     padding: 5px;
-    height: 158px;
+    height: 150px;
     border-radius: 16px;
     cursor: pointer;
     user-select: none;
@@ -280,7 +283,7 @@ button {
     margin: 0;
     padding: 0 4px;
     font-family: 'Cascadia Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: clamp(0.56rem, 2.5vw, 0.72rem);
+    font-size: clamp(0.54rem, 2.7vw, 0.74rem);
     line-height: 1.24;
     letter-spacing: 0.02em;
     font-weight: 600;
@@ -425,7 +428,7 @@ button {
 
 .aero-gadget--marco {
     padding: 5px;
-    height: 158px;
+    height: 170px;
     border-radius: 16px;
     background: linear-gradient(180deg, rgba(44, 68, 96, 0.78) 0%, rgba(16, 28, 44, 0.88) 52%, rgba(8, 16, 28, 0.94) 100%);
     border: 1.5px solid rgba(255, 255, 255, 0.6);
@@ -631,12 +634,12 @@ button {
 
 .aero-grilla {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 4px;
     align-content: start;
-    width: 100%;
-    max-width: 420px;
-    margin: 0 auto;
+    flex: 0 0 auto;
+    width: clamp(134px, 43vw, 186px);
+    margin: 0;
 }
 
 .aero-app-icono {
@@ -671,8 +674,8 @@ button {
 
 .aero-app-figura {
     position: relative;
-    width: 56px;
-    height: 56px;
+    width: 48px;
+    height: 48px;
     display: grid;
     place-items: center;
     filter: drop-shadow(0 5px 8px rgba(0, 18, 42, 0.52));
@@ -710,7 +713,7 @@ button {
     display: block;
     max-width: 100%;
     padding: 0 3px;
-    font-size: 0.79rem;
+    font-size: 0.74rem;
     font-weight: 600;
     line-height: 1.25;
     color: #ffffff;
@@ -1381,19 +1384,25 @@ button {
     .aero-superficie {
         padding-left: 8px;
         padding-right: 8px;
+        gap: 8px;
     }
 
     .aero-grilla {
-        gap: 10px 4px;
+        width: 126px;
+        gap: 8px 2px;
     }
 
     .aero-app-figura {
-        width: 48px;
-        height: 48px;
+        width: 42px;
+        height: 42px;
     }
 
     .aero-app-etiqueta {
-        font-size: 0.72rem;
+        font-size: 0.68rem;
+    }
+
+    .pecera-ascii {
+        font-size: 0.51rem;
     }
 
     .menu-inicio-cuerpo {
@@ -1404,25 +1413,27 @@ button {
 /* ── Responsive: horizontal en celular ─────────────────────── */
 
 @media (max-height: 460px) and (orientation: landscape) {
-    .aero-gadgets-dupla {
-        max-width: 420px;
-        margin: 0 auto;
+    .aero-gadgets {
+        flex: 0 0 210px;
+        max-width: 210px;
     }
 
     .aero-gadget--pecera,
     .aero-gadget--marco {
-        height: 118px;
+        height: 112px;
     }
 
     .aero-grilla {
-        max-width: 680px;
-        grid-template-columns: repeat(8, minmax(0, 1fr));
+        flex: 1 1 auto;
+        width: auto;
+        max-width: none;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 8px;
     }
 
     .aero-app-figura {
-        width: 46px;
-        height: 46px;
+        width: 44px;
+        height: 44px;
     }
 }
 
@@ -1438,11 +1449,11 @@ button {
     }
 
     .aero-gadgets {
+        flex: 0 0 248px;
         width: 248px;
         max-width: none;
         margin: 0;
         align-items: stretch;
-        flex-shrink: 0;
     }
 
     .aero-gadgets-dupla {
@@ -1465,6 +1476,7 @@ button {
     /* Íconos organizados en columnas verticales a la izquierda, como Windows 7 real */
     .aero-grilla {
         margin: 0;
+        width: auto;
         max-width: 240px;
         grid-template-columns: repeat(2, 104px);
         gap: 14px 10px;
@@ -1473,6 +1485,10 @@ button {
     .aero-app-figura {
         width: 58px;
         height: 58px;
+    }
+
+    .aero-app-etiqueta {
+        font-size: 0.79rem;
     }
 
     .aero-capa-ventanas {
