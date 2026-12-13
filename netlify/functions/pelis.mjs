@@ -1,13 +1,23 @@
 // Proxy a TMDB para la app Pelis (el token nunca llega al navegador).
 // Endpoint expuesto en /api/pelis (ver redirect en netlify.toml).
-// Modos soportados:
-//   ?query=<texto>        -> búsqueda por título
-//   ?mode=trending        -> recomendadas de la semana
-//   ?mode=popular         -> populares
-//   ?mode=top_rated       -> mejor valoradas
-//   ?genre=<id_tmdb>      -> descubrir por género
+// Soporta paginación real (20 por página, page=1..500), búsqueda, colecciones,
+// similares por película y descubrimiento con filtros combinables (géneros, orden,
+// década/años, nota mínima e idioma original).
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
+
+const ORDENES_VALIDOS = new Set([
+    'popularity.desc',
+    'vote_average.desc',
+    'primary_release_date.desc',
+    'vote_count.desc'
+]);
+
+const IDIOMAS_VALIDOS = new Set(['es', 'en', 'ja', 'ko', 'fr', 'it', 'pt']);
+
+function hoyISO() {
+    return new Date().toISOString().slice(0, 10);
+}
 
 export default async function handler(request) {
     if (request.method !== 'GET') {
@@ -25,19 +35,71 @@ export default async function handler(request) {
     const url = new URL(request.url);
     const query = (url.searchParams.get('query') ?? '').trim();
     const mode = (url.searchParams.get('mode') ?? '').trim();
-    const genre = (url.searchParams.get('genre') ?? '').trim();
+    const movieId = (url.searchParams.get('movie_id') ?? '').trim();
+    const genresRaw = (url.searchParams.get('genres') ?? url.searchParams.get('genre') ?? '').trim();
+    const sort = (url.searchParams.get('sort') ?? '').trim();
+    const yearFrom = (url.searchParams.get('year_from') ?? '').trim();
+    const yearTo = (url.searchParams.get('year_to') ?? '').trim();
+    const minRating = Number(url.searchParams.get('min_rating') ?? 0);
+    const lang = (url.searchParams.get('lang') ?? '').trim();
+    const pageNum = Math.max(1, Math.min(500, Number(url.searchParams.get('page') ?? 1) || 1));
+
+    const hayFiltrosDiscover = Boolean(
+        genresRaw || sort || yearFrom || yearTo || minRating > 0 || lang
+    );
 
     let destino;
     if (query) {
         destino = new URL(`${TMDB_BASE}/search/movie`);
         destino.searchParams.set('query', query);
         destino.searchParams.set('include_adult', 'false');
-    } else if (genre && /^\d+$/.test(genre)) {
+    } else if (mode === 'similar' && /^\d+$/.test(movieId)) {
+        destino = new URL(`${TMDB_BASE}/movie/${movieId}/recommendations`);
+    } else if (hayFiltrosDiscover || mode === 'discover') {
         destino = new URL(`${TMDB_BASE}/discover/movie`);
-        destino.searchParams.set('with_genres', genre);
-        destino.searchParams.set('sort_by', 'popularity.desc');
-        destino.searchParams.set('vote_count.gte', '120');
         destino.searchParams.set('include_adult', 'false');
+        destino.searchParams.set('include_video', 'false');
+
+        const ordenFinal = ORDENES_VALIDOS.has(sort) ? sort : 'popularity.desc';
+        destino.searchParams.set('sort_by', ordenFinal);
+
+        if (genresRaw) {
+            const ids = genresRaw
+                .split(',')
+                .map((s) => s.trim())
+                .filter((s) => /^\d+$/.test(s));
+            if (ids.length > 0) {
+                destino.searchParams.set('with_genres', ids.join(','));
+            }
+        }
+
+        // Evita películas sin votos o sin estrenar todavía
+        const minVotos =
+            ordenFinal === 'vote_average.desc'
+                ? 300
+                : ordenFinal === 'primary_release_date.desc'
+                  ? 40
+                  : 80;
+        destino.searchParams.set('vote_count.gte', String(minVotos));
+
+        if (minRating > 0 && minRating <= 9.5) {
+            destino.searchParams.set('vote_average.gte', String(minRating));
+        }
+
+        if (/^\d{4}$/.test(yearFrom)) {
+            destino.searchParams.set('primary_release_date.gte', `${yearFrom}-01-01`);
+        }
+        if (/^\d{4}$/.test(yearTo)) {
+            destino.searchParams.set('primary_release_date.lte', `${yearTo}-12-31`);
+        } else if (ordenFinal === 'primary_release_date.desc') {
+            destino.searchParams.set('primary_release_date.lte', hoyISO());
+        }
+
+        if (IDIOMAS_VALIDOS.has(lang)) {
+            destino.searchParams.set('with_original_language', lang);
+        }
+    } else if (mode === 'now_playing') {
+        destino = new URL(`${TMDB_BASE}/movie/now_playing`);
     } else if (mode === 'popular') {
         destino = new URL(`${TMDB_BASE}/movie/popular`);
     } else if (mode === 'top_rated') {
@@ -45,11 +107,11 @@ export default async function handler(request) {
     } else if (mode === 'trending') {
         destino = new URL(`${TMDB_BASE}/trending/movie/week`);
     } else {
-        return Response.json({ results: [] }, { status: 200 });
+        return Response.json({ results: [], page: 1, total_pages: 0, total_results: 0 }, { status: 200 });
     }
 
     destino.searchParams.set('language', 'es-ES');
-    destino.searchParams.set('page', '1');
+    destino.searchParams.set('page', String(pageNum));
 
     const headers = { Accept: 'application/json' };
     if (token.includes('.')) {
@@ -70,7 +132,12 @@ export default async function handler(request) {
 
         const data = await resp.json();
         return Response.json(
-            { results: Array.isArray(data.results) ? data.results.slice(0, 12) : [] },
+            {
+                results: Array.isArray(data.results) ? data.results : [],
+                page: Number(data.page) || pageNum,
+                total_pages: Math.min(500, Number(data.total_pages) || 1),
+                total_results: Number(data.total_results) || 0
+            },
             {
                 status: 200,
                 headers: { 'Cache-Control': 'public, max-age=300' }
