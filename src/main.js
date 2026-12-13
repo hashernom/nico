@@ -1,41 +1,21 @@
-import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
-import '@fortawesome/fontawesome-free/css/solid.min.css';
-import './styles/base.css';
-import './styles/coop.css';
-import './styles/hogwarts.css';
-import './styles/hogwarts-carta.css';
-import './styles/hogwarts-clasico.css';
+// Punto de entrada de SNos — SantiNico Operating System (Escritorio Aero).
 
 import { setupAuth } from './lib/auth.js';
-import { setupIntro } from './features/intro.js';
-import { setupTimers } from './features/timers.js';
-import { setupEventos } from './features/eventos.js';
-import { setupGaleria } from './features/galeria.js';
-import { setupTodos } from './features/todos.js';
-import { setupLightbox } from './features/lightbox.js';
-import {
-    crearParticulas,
-    crearEstrellas,
-    brilloEnTitulo,
-    animarAlAparecer,
-    setupModoOscuro
-} from './features/decorativo.js';
+import { configurarActualizacionPWA } from './lib/pwa.js';
+import { mostrarArranqueSNos } from './escritorio/arranque.js';
+import { montarEscritorio } from './escritorio/escritorio.js';
 
 async function iniciar() {
-    // Nada de esto depende de la red: se pinta de inmediato.
-    setupIntro();
-    setupModoOscuro();
-    crearEstrellas();
-    crearParticulas();
-    setupTimers();
-    setupLightbox();
-    brilloEnTitulo();
-    animarAlAparecer();
+    configurarActualizacionPWA();
 
-    // La sesión primero: los módulos de datos consultan haySesion() al pintarse.
+    const raiz = document.getElementById('app');
+    if (!raiz) return;
+
+    // Monta el escritorio primero (siempre visible debajo) y corre la pantalla de arranque SNos encima.
+    montarEscritorio(raiz);
+    mostrarArranqueSNos(document.body);
+
     await setupAuth();
-
-    await Promise.all([setupGaleria(), setupEventos(), setupTodos()]);
 }
 
-document.addEventListener('DOMContentLoaded', iniciar);
+iniciar();

@@ -1,3 +1,32 @@
+# REWORK "ESCRITORIO AERO — SNos" (rama `rework-escritorio`) — COMPLETO ✅
+
+> **En esta rama manda [`docs/rework-escritorio.md`](docs/rework-escritorio.md) y [`DESIGN.md`](DESIGN.md).**
+> Rework completo del front: **SNos (SantiNico Operating System)**, un escritorio Frutiger Aero /
+> Windows Vista–7 mobile-first, solo modo claro e instalable como PWA, donde cada una de las 8
+> secciones es una app con su propio mundo visual. Lo de las secciones de abajo (Edición Hogwarts,
+> Fase 1 y Fase 2) queda **histórico**. Siguen vigentes el backend de Supabase, la sesión, la RLS,
+> la regla de no tocar `main` (GitHub Pages) y las notas de trabajo con el usuario.
+
+### Qué quedó implementado y verificado en `rework-escritorio`
+
+- **Arranque SNos + PWA siempre al día**: pantalla de carga de 4 s con logo rosado `SN` (`src/escritorio/arranque.js`), íconos PWA rosados (`scripts/generar-iconos-pwa.mjs`) y refresh agresivo de caché (`src/lib/pwa.js` + `vite-plugin-pwa` + `netlify.toml` con `no-cache` en `/sw.js`).
+- **Escritorio Frutiger Aero (`src/escritorio/`)**: wallpapers 2008 dedicados (`public/img/aero-wallpaper-*.webp`), íconos en flujo vertical de arriba al fondo a la izquierda, orbe de inicio rosado `SN`, barra de tareas Vista/7 con **calendario desplegable** marcando eventos/hitos/cartas/fotos (`src/datos/calendario.js`), y Sidebar derecha con **Acuario ASCII interactivo (`acuario.sn`)**, **Marco "Recuerdo al azar"** (`src/datos/marco.js`), Presencia en vivo y aviso offline. *(El contador de visitas fue eliminado a pedido de Santiago.)*
+- **8 apps con mundos propios (`src/apps/`)**:
+  - `tiempo` (Gran Comedor HP + velas + pergamino con lacre), `galeria` (retratos HP, orden nuevas→viejas por defecto, captura directa foto/video y subida inline), `cartas` (toggle sobres físicos HP en 2 columnas ↔ Windows Mail Vista/7).
+  - `eventos` (Tablón Stardew), `todos` (Diario de Misiones Stardew), `jardin` (pradera horizontal cronológica vista desde arriba con camino de grava y flores en doble corona de pétalos).
+  - `musica` (toggle Windows Media Player 11 ↔ rediseño estructural **Y2K Glam ✦** con reproductor portátil cromado + CD holográfico `SN` + collage *The Burn Tracklist*).
+  - `pelis` (Netflix retro época sobre rojo / DVD Queue + proxy Netlify Function `netlify/functions/pelis.mjs` hacia TMDB + tabla `movies`).
+- **Capa de datos pura + tests**: `src/datos/` testeado con Vitest (`npm test`: 14 archivos, 45 tests).
+
+### Pendientes del usuario antes/después de publicar a producción
+
+1. **Migración de tabla `movies` en Supabase**: aplicar `supabase/migrations/20261212183000_movies.sql` (tabla `movies`, RLS y Realtime) en el proyecto `antologia-nico`.
+2. **Variable `TMDB_TOKEN` en Netlify**: cargar el Bearer token de lectura de TMDB en Netlify → Site configuration → Environment variables para que `/api/pelis` devuelva resultados reales.
+3. **Prueba manual con sesión iniciada**: login, subida de foto/video desde Galería (incluyendo cámara móvil) y alta/borrado en las apps.
+4. **Publicación**: decidir si mergear `rework-escritorio` → `harry-potter` (rama conectada a Netlify) y hacer `git push` o `netlify deploy --prod --build`.
+
+---
+
 # EDICIÓN HOGWARTS (rama `harry-potter`)
 
 > Rediseño pedido por Santiago: **todo el front con temática Harry Potter**, usando el plugin

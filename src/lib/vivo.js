@@ -1,5 +1,7 @@
 import { supabase } from './supabase.js';
 
+const canalesPorTabla = new Map();
+
 /**
  * Reintenta una consulta a Supabase con espera creciente. Sin esto, un
  * primer intento fallido en red móvil (común al arrancar, o si el proyecto
@@ -20,25 +22,44 @@ export async function conReintentos(consulta, { intentos = 3, esperaMs = 800 } =
 }
 
 /**
- * Suscribe una tabla a cambios en vivo y resincroniza cuando hace falta:
- * al (re)conectar el socket y al volver a la pestaña (pantalla bloqueada,
- * cambio de app). Sin esto, un cambio del otro dispositivo que llegaba
- * mientras el socket estaba caído se perdía para siempre — había que
- * recargar la página entera para verlo.
+ * Suscribe una tabla a cambios en vivo compartiendo un único canal de Supabase
+ * por tabla (multiplexado). Así múltiples módulos (ej. Marco de recuerdos,
+ * Galería y Jardín) pueden escuchar `photos` sin colisionar en `subscribe()`.
  */
 export function suscribirEnVivo(tabla, alCambiar) {
-    const canal = supabase
-        .channel(`${tabla}-vivo`)
-        .on('postgres_changes', { event: '*', schema: 'public', table: tabla }, alCambiar)
-        .subscribe((estado) => {
-            if (estado === 'SUBSCRIBED') alCambiar();
-        });
+    let entrada = canalesPorTabla.get(tabla);
 
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) alCambiar();
-    });
+    if (!entrada) {
+        const listeners = new Set();
+        const notificarTodos = () => {
+            for (const fn of listeners) {
+                try {
+                    fn();
+                } catch (err) {
+                    console.error(`Error en listener de ${tabla}:`, err);
+                }
+            }
+        };
 
-    return canal;
+        const canal = supabase
+            .channel(`${tabla}-vivo`)
+            .on('postgres_changes', { event: '*', schema: 'public', table: tabla }, notificarTodos)
+            .subscribe((estado) => {
+                if (estado === 'SUBSCRIBED') notificarTodos();
+            });
+
+        if (typeof document !== 'undefined') {
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) notificarTodos();
+            });
+        }
+
+        entrada = { canal, listeners };
+        canalesPorTabla.set(tabla, entrada);
+    }
+
+    entrada.listeners.add(alCambiar);
+    return entrada.canal;
 }
 
 /** Pinta el estado de error con un botón para reintentar a mano. */

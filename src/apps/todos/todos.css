@@ -1,0 +1,194 @@
+/* ==========================================================================
+   APP 08: TO-DO — Diario de Misiones (Stardew Valley)
+   ========================================================================== */
+
+.app-todos {
+    min-height: 100%;
+    padding: 20px 14px 32px;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            #8d5224 0 46px,
+            #7d461d 46px 50px
+        );
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.sdv-diario {
+    width: 100%;
+    max-width: 620px;
+    padding: 20px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sdv-diario-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.sdv-diario-titulo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sdv-diario-head h2 {
+    margin: 0;
+    font-family: var(--sdv-pixel);
+    font-size: clamp(1.25rem, 4.2vw, 1.65rem);
+    color: var(--sdv-tinta);
+}
+
+.sdv-diario-conteo {
+    margin: 2px 0 0;
+    font-family: var(--sdv-pixel);
+    font-size: 0.86rem;
+    color: var(--sdv-tinta-suave);
+    font-variant-numeric: tabular-nums;
+}
+
+.sdv-limpiar.oculto {
+    display: none;
+}
+
+/* Barra pixelada de progreso de misiones */
+.sdv-progreso {
+    height: 14px;
+    padding: 2px;
+    background: #6e3f1d;
+    border: 3px solid var(--sdv-borde);
+    border-radius: 3px;
+}
+
+.sdv-progreso-barra {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(180deg, #a8f058, #63a825);
+    transition: width 0.25s steps(8);
+}
+
+.sdv-todo-form {
+    display: flex;
+    gap: 8px;
+}
+
+.sdv-todo-input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 11px;
+    border: 3px solid var(--sdv-borde);
+    border-radius: 3px;
+    background: var(--sdv-crema-clara);
+    color: var(--sdv-tinta);
+    font-size: 0.96rem;
+}
+
+.sdv-todo-input:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+}
+
+.sdv-todo-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.sdv-todo-item {
+    padding: 10px 12px;
+    background: var(--sdv-crema-clara);
+    border: 3px solid #9e6331;
+    border-radius: 3px;
+    box-shadow: 2px 2px 0 rgba(59, 31, 13, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sdv-todo-item.hecha {
+    background: #f0d7a8;
+    border-color: #b88a50;
+}
+
+.sdv-todo-check {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border: 3px solid var(--sdv-borde);
+    border-radius: 3px;
+    background: #ffffff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+.sdv-todo-check.marcada {
+    background: linear-gradient(180deg, #86cf3a, #4e8a20);
+}
+
+.sdv-todo-check:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+.sdv-todo-texto-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+}
+
+.sdv-todo-texto {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--sdv-tinta);
+    word-break: break-word;
+}
+
+.sdv-todo-item.hecha .sdv-todo-texto {
+    text-decoration: line-through;
+    color: var(--sdv-tinta-suave);
+}
+
+.sdv-todo-borrar {
+    padding: 3px 9px;
+    font-size: 1.05rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.sdv-todo-vacio {
+    padding: 24px 12px;
+    text-align: center;
+    font-family: var(--sdv-pixel);
+    font-size: 0.96rem;
+    color: var(--sdv-tinta-suave);
+}
+
+@media (max-width: 440px) {
+    .app-todos {
+        padding: 12px 8px 24px;
+    }
+
+    .sdv-diario {
+        padding: 16px 12px 18px;
+    }
+
+    .sdv-todo-form {
+        flex-direction: column;
+    }
+}

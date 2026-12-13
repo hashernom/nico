@@ -1,0 +1,115 @@
+/* ==========================================================================
+   MUNDO STARDEW VALLEY — Madera biselada pixel art, pergamino cálido y pradera
+   ========================================================================== */
+
+@import '@fontsource/pixelify-sans/400.css';
+@import '@fontsource/pixelify-sans/600.css';
+@import '@fontsource/pixelify-sans/700.css';
+
+.sdv-mundo {
+    --sdv-pixel: 'Pixelify Sans', 'Courier New', monospace;
+    --sdv-cuerpo: 'Segoe UI', 'Selawik', system-ui, sans-serif;
+    --sdv-borde: #3b1f0d;
+    --sdv-madera-clara: #e8a85a;
+    --sdv-madera: #c77b38;
+    --sdv-madera-oscura: #8c4a1d;
+    --sdv-crema: #ffdfa6;
+    --sdv-crema-clara: #fff0cb;
+    --sdv-crema-borde: #d49a52;
+    --sdv-tinta: #3b1f0d;
+    --sdv-tinta-suave: #6e3f1d;
+    --sdv-pasto: #78b833;
+    --sdv-pasto-oscuro: #4e8a20;
+    --sdv-cielo: #5fb6e8;
+    --sdv-oro: #ffd83b;
+    --sdv-corazon: #e85a5a;
+    --sdv-stardrop: #9b4dca;
+    font-family: var(--sdv-cuerpo);
+    color: var(--sdv-tinta);
+}
+
+/* Panel clásico de madera Stardew Valley */
+.sdv-panel {
+    background: var(--sdv-crema);
+    border: 4px solid var(--sdv-borde);
+    box-shadow:
+        inset 0 0 0 4px var(--sdv-madera),
+        inset 0 0 0 7px var(--sdv-madera-oscura),
+        inset 0 0 0 10px var(--sdv-crema-borde),
+        4px 4px 0 rgba(59, 31, 13, 0.36);
+    border-radius: 4px;
+}
+
+/* Botón pixel biselado Stardew */
+.sdv-btn {
+    appearance: none;
+    padding: 8px 14px;
+    border: 3px solid var(--sdv-borde);
+    border-radius: 3px;
+    background: linear-gradient(180deg, #91cf46 0%, #68a628 100%);
+    box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.48),
+        inset 0 -2px 0 rgba(40, 74, 12, 0.45),
+        2px 2px 0 rgba(59, 31, 13, 0.4);
+    color: #fffdf0;
+    font-family: var(--sdv-pixel);
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-shadow: 1px 1px 0 #2b4d0d;
+    cursor: pointer;
+    transition: transform 0.08s ease;
+}
+
+.sdv-btn:hover {
+    filter: brightness(1.06);
+}
+
+.sdv-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: inset 0 2px 0 rgba(40, 74, 12, 0.4);
+}
+
+.sdv-btn--madera {
+    background: linear-gradient(180deg, var(--sdv-madera-clara), var(--sdv-madera));
+    color: var(--sdv-tinta);
+    text-shadow: 0 1px 0 rgba(255, 240, 203, 0.6);
+}
+
+.sdv-btn--rojo {
+    background: linear-gradient(180deg, #ef6c6c, #c43737);
+    text-shadow: 1px 1px 0 #5e1212;
+}
+
+.sdv-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.sdv-autor {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border: 2px solid var(--sdv-borde);
+    border-radius: 2px;
+    font-family: var(--sdv-pixel);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.sdv-autor--santi {
+    background: #8fd3ff;
+    color: #163b5c;
+}
+
+.sdv-autor--nico {
+    background: #ffc0d9;
+    color: #5c1634;
+}
+
+.sdv-sprite {
+    image-rendering: pixelated;
+    shape-rendering: crispEdges;
+    display: block;
+}
