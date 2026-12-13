@@ -337,6 +337,10 @@ export function crearBarraTareas({ alAbrirApp, alMostrarEscritorio = () => {} })
         timerCalReloj = null;
     }
 
+    calendario.addEventListener('click', (e) => {
+        e.stopPropagation();
+    });
+
     relojBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (calendario.hidden) abrirCalendario();
@@ -481,10 +485,16 @@ export function crearBarraTareas({ alAbrirApp, alMostrarEscritorio = () => {} })
     });
 
     document.addEventListener('click', (e) => {
-        if (!menu.hidden && !menu.contains(e.target) && !orbeBtn.contains(e.target)) {
+        const ruta = typeof e.composedPath === 'function' ? e.composedPath() : [];
+        if (!menu.hidden && !ruta.includes(menu) && !menu.contains(e.target) && !orbeBtn.contains(e.target)) {
             cerrarMenu();
         }
-        if (!calendario.hidden && !calendario.contains(e.target) && !relojBtn.contains(e.target)) {
+        if (
+            !calendario.hidden &&
+            !ruta.includes(calendario) &&
+            !calendario.contains(e.target) &&
+            !relojBtn.contains(e.target)
+        ) {
             cerrarCalendario();
         }
     });

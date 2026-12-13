@@ -6,6 +6,7 @@ vi.mock('../lib/supabase.js', () => ({
 
 import {
     buscarPelisTMDB,
+    explorarPelisTMDB,
     mapearResultadoTMDB,
     mapearResultadosTMDB,
     urlPosterTMDB
@@ -28,14 +29,16 @@ describe('pelis (TMDB)', () => {
                 title: 'Harry Potter y la piedra filosofal',
                 release_date: '2001-11-16',
                 poster_path: '/hp1.jpg',
-                overview: 'Un niño descubre que es mago.'
+                overview: 'Un niño descubre que es mago.',
+                vote_average: 7.91
             })
         ).toEqual({
             tmdb_id: 671,
             title: 'Harry Potter y la piedra filosofal',
             year: 2001,
             poster_path: '/hp1.jpg',
-            overview: 'Un niño descubre que es mago.'
+            overview: 'Un niño descubre que es mago.',
+            rating: 7.9
         });
     });
 
@@ -53,7 +56,8 @@ describe('pelis (TMDB)', () => {
                 title: 'Sin fecha',
                 year: null,
                 poster_path: null,
-                overview: ''
+                overview: '',
+                rating: null
             }
         ]);
     });
@@ -87,5 +91,21 @@ describe('pelis (TMDB)', () => {
         expect(error).toBeNull();
         expect(data).toEqual([]);
         expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('explorarPelisTMDB consulta por colección y por género', async () => {
+        const fetchMock = vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({
+                results: [{ id: 7, title: 'About Time', release_date: '2013-09-04', vote_average: 7.9 }]
+            })
+        });
+
+        const resCol = await explorarPelisTMDB({ mode: 'trending' }, { fetchImpl: fetchMock });
+        expect(fetchMock).toHaveBeenCalledWith('/api/pelis?mode=trending');
+        expect(resCol.data[0].rating).toBe(7.9);
+
+        await explorarPelisTMDB({ genre: '10749' }, { fetchImpl: fetchMock });
+        expect(fetchMock).toHaveBeenCalledWith('/api/pelis?genre=10749');
     });
 });

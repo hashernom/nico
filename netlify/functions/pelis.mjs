@@ -1,7 +1,13 @@
 // Proxy a TMDB para la app Pelis (el token nunca llega al navegador).
-// Endpoint expuesto en /api/pelis?query=... (ver redirect en netlify.toml).
+// Endpoint expuesto en /api/pelis (ver redirect en netlify.toml).
+// Modos soportados:
+//   ?query=<texto>        -> búsqueda por título
+//   ?mode=trending        -> recomendadas de la semana
+//   ?mode=popular         -> populares
+//   ?mode=top_rated       -> mejor valoradas
+//   ?genre=<id_tmdb>      -> descubrir por género
 
-const TMDB_SEARCH_URL = 'https://api.themoviedb.org/3/search/movie';
+const TMDB_BASE = 'https://api.themoviedb.org/3';
 
 export default async function handler(request) {
     if (request.method !== 'GET') {
@@ -18,14 +24,31 @@ export default async function handler(request) {
 
     const url = new URL(request.url);
     const query = (url.searchParams.get('query') ?? '').trim();
-    if (!query) {
+    const mode = (url.searchParams.get('mode') ?? '').trim();
+    const genre = (url.searchParams.get('genre') ?? '').trim();
+
+    let destino;
+    if (query) {
+        destino = new URL(`${TMDB_BASE}/search/movie`);
+        destino.searchParams.set('query', query);
+        destino.searchParams.set('include_adult', 'false');
+    } else if (genre && /^\d+$/.test(genre)) {
+        destino = new URL(`${TMDB_BASE}/discover/movie`);
+        destino.searchParams.set('with_genres', genre);
+        destino.searchParams.set('sort_by', 'popularity.desc');
+        destino.searchParams.set('vote_count.gte', '120');
+        destino.searchParams.set('include_adult', 'false');
+    } else if (mode === 'popular') {
+        destino = new URL(`${TMDB_BASE}/movie/popular`);
+    } else if (mode === 'top_rated') {
+        destino = new URL(`${TMDB_BASE}/movie/top_rated`);
+    } else if (mode === 'trending') {
+        destino = new URL(`${TMDB_BASE}/trending/movie/week`);
+    } else {
         return Response.json({ results: [] }, { status: 200 });
     }
 
-    const destino = new URL(TMDB_SEARCH_URL);
-    destino.searchParams.set('query', query);
     destino.searchParams.set('language', 'es-ES');
-    destino.searchParams.set('include_adult', 'false');
     destino.searchParams.set('page', '1');
 
     const headers = { Accept: 'application/json' };
@@ -50,7 +73,7 @@ export default async function handler(request) {
             { results: Array.isArray(data.results) ? data.results.slice(0, 12) : [] },
             {
                 status: 200,
-                headers: { 'Cache-Control': 'no-store' }
+                headers: { 'Cache-Control': 'public, max-age=300' }
             }
         );
     } catch (err) {

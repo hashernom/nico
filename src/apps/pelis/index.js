@@ -1,26 +1,34 @@
 // App 12: Pelis — Netflix retro (época sobre rojo / DVD Queue 2007).
-// Busca en TMDB vía /api/pelis y guarda la cola compartida en la tabla `movies`.
+// Busca y explora en TMDB vía /api/pelis (búsqueda, recomendadas, populares, clásicos y géneros)
+// y guarda la cola compartida en la tabla `movies`.
 
 import {
+    COLECCIONES_TMDB,
+    GENEROS_TMDB,
     agregarPeli,
     borrarPeli,
     buscarPelisTMDB,
     cargarPelis,
+    explorarPelisTMDB,
     marcarPeliVista,
     suscribirPelis,
     urlPosterTMDB
 } from '../../datos/pelis.js';
 import { alCambiarSesion, haySesion, usuarioActual } from '../../lib/auth.js';
 import { nombreAutor } from '../../lib/autores.js';
-import { supabase } from '../../lib/supabase.js';
 import './pelis.css';
 
 export async function montar(contenedor) {
     let pelis = [];
-    let pestania = 'pendientes'; // 'pendientes' | 'vistas'
+    let pestania = 'pendientes'; // 'pendientes' | 'vistas' | 'explorar'
     let resultadosTMDB = [];
     let buscando = false;
     let errorBusqueda = '';
+    let tituloCatalogo = '★ Recomendadas de la semana';
+    let filtroActivo = { tipo: 'coleccion', id: 'trending' }; // 'coleccion' | 'genero' | 'busqueda'
+    let catalogoCargado = false;
+    let avisoAgregada = '';
+    let timerAviso = null;
 
     const raiz = document.createElement('div');
     raiz.className = 'app-pelis';
@@ -46,19 +54,43 @@ export async function montar(contenedor) {
           <button type="button" class="nfx-tab" data-tab="vistas" role="tab" aria-selected="false">
             Ya vistas <span class="nfx-count" data-count="vistas">0</span>
           </button>
+          <button type="button" class="nfx-tab" data-tab="explorar" role="tab" aria-selected="false">
+            Explorar catálogo
+          </button>
         </nav>
       </header>
 
-      <!-- Bandeja de resultados de TMDB -->
-      <section class="nfx-resultados oculto" aria-label="Resultados de búsqueda" aria-live="polite">
+      <!-- Barra de confirmación al agregar una película -->
+      <div class="nfx-aviso oculto" role="status" aria-live="polite">
+        <span class="nfx-aviso-texto"></span>
+        <button type="button" class="nfx-aviso-ir">Ver Para ver →</button>
+      </div>
+
+      <!-- Catálogo / Buscador TMDB (pestaña Explorar) -->
+      <section class="nfx-resultados oculto" aria-label="Catálogo y búsqueda de películas" aria-live="polite">
+        <div class="nfx-filtros">
+          <div class="nfx-chips-fila nfx-chips-colecciones" aria-label="Colecciones destacadas">
+            ${COLECCIONES_TMDB.map(
+                (c, i) =>
+                    `<button type="button" class="nfx-chip nfx-chip--coleccion${i === 0 ? ' activo' : ''}" data-coleccion="${c.id}">${c.nombre}</button>`
+            ).join('')}
+          </div>
+          <div class="nfx-chips-fila nfx-chips-generos" aria-label="Explorar por género">
+            ${GENEROS_TMDB.map(
+                (g) =>
+                    `<button type="button" class="nfx-chip nfx-chip--genero" data-genero="${g.id}">${g.nombre}</button>`
+            ).join('')}
+          </div>
+        </div>
+
         <div class="nfx-resultados-head">
-          <strong class="nfx-resultados-titulo">Resultados de catálogo</strong>
-          <button type="button" class="nfx-cerrar-busqueda">Cerrar búsqueda ×</button>
+          <strong class="nfx-resultados-titulo">★ Recomendadas de la semana</strong>
+          <button type="button" class="nfx-cerrar-busqueda">Ver mi cola →</button>
         </div>
         <div class="nfx-resultados-lista"></div>
       </section>
 
-      <!-- Cola de sobres rojos / DVDs -->
+      <!-- Cola de sobres rojos / DVDs (pestañas Para ver / Ya vistas) -->
       <main class="nfx-cola" aria-live="polite">
         <p class="nfx-mensaje">Abriendo el catálogo de DVDs...</p>
       </main>
@@ -72,8 +104,13 @@ export async function montar(contenedor) {
     const cerrarBusquedaBtn = raiz.querySelector('.nfx-cerrar-busqueda');
     const colaEl = raiz.querySelector('.nfx-cola');
     const tabs = [...raiz.querySelectorAll('.nfx-tab')];
+    const chipsColeccion = [...raiz.querySelectorAll('[data-coleccion]')];
+    const chipsGenero = [...raiz.querySelectorAll('[data-genero]')];
     const countPendientes = raiz.querySelector('[data-count="pendientes"]');
     const countVistas = raiz.querySelector('[data-count="vistas"]');
+    const avisoEl = raiz.querySelector('.nfx-aviso');
+    const avisoTextoEl = raiz.querySelector('.nfx-aviso-texto');
+    const avisoIrBtn = raiz.querySelector('.nfx-aviso-ir');
 
     contenedor.appendChild(raiz);
 
@@ -81,23 +118,51 @@ export async function montar(contenedor) {
         return pelis.some((p) => p.tmdb_id === tmdbId);
     }
 
-    function pintarResultados() {
-        if (!buscando && resultadosTMDB.length === 0 && !errorBusqueda) {
-            resultadosWrap.classList.add('oculto');
-            return;
-        }
+    function mostrarAviso(texto) {
+        avisoAgregada = texto;
+        avisoTextoEl.textContent = avisoAgregada;
+        avisoEl.classList.remove('oculto');
+        clearTimeout(timerAviso);
+        timerAviso = setTimeout(() => {
+            avisoEl.classList.add('oculto');
+        }, 4200);
+    }
 
-        resultadosWrap.classList.remove('oculto');
+    function actualizarChipsActivos() {
+        chipsColeccion.forEach((b) => {
+            const activo = filtroActivo.tipo === 'coleccion' && filtroActivo.id === b.dataset.coleccion;
+            b.classList.toggle('activo', activo);
+        });
+        chipsGenero.forEach((b) => {
+            const activo = filtroActivo.tipo === 'genero' && filtroActivo.id === b.dataset.genero;
+            b.classList.toggle('activo', activo);
+        });
+    }
+
+    function actualizarTabs() {
+        tabs.forEach((t) => {
+            const activo = t.dataset.tab === pestania;
+            t.classList.toggle('activo', activo);
+            t.setAttribute('aria-selected', String(activo));
+        });
+
+        const enExplorar = pestania === 'explorar';
+        resultadosWrap.classList.toggle('oculto', !enExplorar);
+        colaEl.classList.toggle('oculto', enExplorar);
+    }
+
+    function pintarResultados() {
+        actualizarChipsActivos();
         resultadosLista.replaceChildren();
 
         if (buscando) {
-            resultadosTitulo.textContent = 'Buscando en TMDB...';
-            resultadosLista.innerHTML = '<p class="nfx-busq-info">Consultando el catálogo...</p>';
+            resultadosTitulo.textContent = 'Consultando catálogo TMDB...';
+            resultadosLista.innerHTML = '<p class="nfx-busq-info">Cargando películas...</p>';
             return;
         }
 
         if (errorBusqueda) {
-            resultadosTitulo.textContent = 'No se pudo buscar';
+            resultadosTitulo.textContent = 'No se pudo cargar el catálogo';
             const p = document.createElement('p');
             p.className = 'nfx-busq-error';
             p.textContent = errorBusqueda;
@@ -105,9 +170,9 @@ export async function montar(contenedor) {
             return;
         }
 
-        resultadosTitulo.textContent = `${resultadosTMDB.length} resultados encontrados`;
+        resultadosTitulo.textContent = tituloCatalogo;
         if (resultadosTMDB.length === 0) {
-            resultadosLista.innerHTML = '<p class="nfx-busq-info">No encontramos películas con ese nombre.</p>';
+            resultadosLista.innerHTML = '<p class="nfx-busq-info">No encontramos películas para este filtro.</p>';
             return;
         }
 
@@ -136,6 +201,13 @@ export async function montar(contenedor) {
             const tit = document.createElement('h4');
             tit.textContent = item.year ? `${item.title} (${item.year})` : item.title;
 
+            if (item.rating) {
+                const badge = document.createElement('span');
+                badge.className = 'nfx-rating';
+                badge.textContent = `★ ${item.rating.toFixed(1)}`;
+                tit.append(' ', badge);
+            }
+
             const syn = document.createElement('p');
             syn.textContent = item.overview || 'Sin sinopsis disponible.';
 
@@ -143,7 +215,7 @@ export async function montar(contenedor) {
             btn.type = 'button';
             btn.className = 'nfx-btn-rojo';
             if (yaEnCola(item.tmdb_id)) {
-                btn.textContent = 'Ya está en la cola ✓';
+                btn.textContent = 'En tu cola ✓';
                 btn.disabled = true;
             } else if (!puedeAgregar) {
                 btn.textContent = 'Iniciá sesión para agregar';
@@ -178,9 +250,17 @@ export async function montar(contenedor) {
               <p>${
                   pestania === 'vistas'
                       ? 'Cuando terminen una peli, marcala como vista y queda guardada acá.'
-                      : 'Usá el buscador de arriba para agregar películas para ver juntos.'
+                      : 'Buscá arriba o entrá a "Explorar catálogo" para descubrir recomendadas y géneros.'
               }</p>
+              ${
+                  pestania === 'pendientes'
+                      ? '<button type="button" class="nfx-btn-rojo nfx-ir-explorar">Explorar recomendadas ★</button>'
+                      : ''
+              }
             `;
+            vacio.querySelector('.nfx-ir-explorar')?.addEventListener('click', () => {
+                irAExplorar();
+            });
             colaEl.appendChild(vacio);
             return;
         }
@@ -273,6 +353,37 @@ export async function montar(contenedor) {
         colaEl.appendChild(grid);
     }
 
+    async function cargarCatalogo({ mode = null, genre = null, titulo = '' }) {
+        buscando = true;
+        errorBusqueda = '';
+        resultadosTMDB = [];
+        tituloCatalogo = titulo;
+        catalogoCargado = true;
+        pintarResultados();
+
+        const { data, error } = await explorarPelisTMDB({ mode, genre });
+        buscando = false;
+
+        if (error) {
+            errorBusqueda =
+                'No se pudo cargar el catálogo TMDB. En producción usa /api/pelis con TMDB_TOKEN en Netlify.';
+        } else {
+            resultadosTMDB = data ?? [];
+        }
+        pintarResultados();
+    }
+
+    function irAExplorar() {
+        pestania = 'explorar';
+        actualizarTabs();
+        if (!catalogoCargado) {
+            filtroActivo = { tipo: 'coleccion', id: 'trending' };
+            cargarCatalogo({ mode: 'trending', titulo: '★ Recomendadas de la semana' });
+        } else {
+            pintarResultados();
+        }
+    }
+
     async function cargar() {
         const { data, error } = await cargarPelis();
         if (error) {
@@ -285,7 +396,7 @@ export async function montar(contenedor) {
                 <h3>${faltaTabla ? 'Falta aplicar la migración de películas' : 'No se pudo cargar la cola'}</h3>
                 <p>${
                     faltaTabla
-                        ? 'La migración SQL ya está lista en supabase/migrations/. Apenas corras supabase db push aparece la cola acá.'
+                        ? 'La migración SQL ya está lista en supabase/migrations/. Apenas se aplique aparece la cola acá.'
                         : error.message
                 }</p>
                 <button type="button" class="nfx-btn-rojo nfx-reintentar">Reintentar</button>
@@ -295,7 +406,7 @@ export async function montar(contenedor) {
         }
         pelis = data;
         pintarCola();
-        pintarResultados();
+        if (pestania === 'explorar') pintarResultados();
     }
 
     async function sumarDesdeTMDB(item, btn) {
@@ -310,8 +421,6 @@ export async function montar(contenedor) {
             created_by: usuarioActual()
         };
         pelis = [temporal, ...pelis];
-        pestania = 'pendientes';
-        actualizarTabs();
         pintarCola();
 
         const { data, error } = await agregarPeli(item);
@@ -328,6 +437,7 @@ export async function montar(contenedor) {
         pelis = pelis.map((p) => (p.id === temporal.id ? data : p));
         pintarCola();
         pintarResultados();
+        mostrarAviso(`"${item.title}" agregada a Para ver`);
     }
 
     async function alternarVista(peli) {
@@ -350,40 +460,66 @@ export async function montar(contenedor) {
         const previas = pelis;
         pelis = pelis.filter((p) => p.id !== peli.id);
         pintarCola();
-        pintarResultados();
+        if (pestania === 'explorar') pintarResultados();
 
         const { error } = await borrarPeli(peli.id);
         if (error) {
             pelis = previas;
             pintarCola();
-            pintarResultados();
+            if (pestania === 'explorar') pintarResultados();
         }
-    }
-
-    function actualizarTabs() {
-        tabs.forEach((t) => {
-            const activo = t.dataset.tab === pestania;
-            t.classList.toggle('activo', activo);
-            t.setAttribute('aria-selected', String(activo));
-        });
     }
 
     tabs.forEach((tab) => {
         tab.addEventListener('click', () => {
-            pestania = tab.dataset.tab;
+            const destino = tab.dataset.tab;
+            if (destino === 'explorar') {
+                irAExplorar();
+                return;
+            }
+            pestania = destino;
             actualizarTabs();
             pintarCola();
+        });
+    });
+
+    chipsColeccion.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const id = btn.dataset.coleccion;
+            const col = COLECCIONES_TMDB.find((c) => c.id === id);
+            filtroActivo = { tipo: 'coleccion', id };
+            searchInput.value = '';
+            cargarCatalogo({ mode: id, titulo: col?.nombre ?? 'Catálogo' });
+        });
+    });
+
+    chipsGenero.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const id = btn.dataset.genero;
+            const gen = GENEROS_TMDB.find((g) => g.id === id);
+            filtroActivo = { tipo: 'genero', id };
+            searchInput.value = '';
+            cargarCatalogo({ genre: id, titulo: `Género · ${gen?.nombre ?? ''}` });
         });
     });
 
     searchForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const q = searchInput.value.trim();
-        if (!q) return;
+        if (!q) {
+            irAExplorar();
+            return;
+        }
+
+        pestania = 'explorar';
+        filtroActivo = { tipo: 'busqueda', id: q };
+        catalogoCargado = true;
+        actualizarTabs();
 
         buscando = true;
         errorBusqueda = '';
         resultadosTMDB = [];
+        tituloCatalogo = `Resultados para "${q}"`;
         pintarResultados();
 
         const { data, error } = await buscarPelisTMDB(q);
@@ -391,31 +527,38 @@ export async function montar(contenedor) {
 
         if (error) {
             errorBusqueda =
-                'El buscador TMDB necesita el proxy /api/pelis con TMDB_TOKEN en Netlify (en local se prueba con netlify dev).';
+                'El buscador TMDB necesita el proxy /api/pelis con TMDB_TOKEN en Netlify.';
         } else {
             resultadosTMDB = data ?? [];
+            tituloCatalogo = `${resultadosTMDB.length} resultados para "${q}"`;
         }
         pintarResultados();
     });
 
     cerrarBusquedaBtn.addEventListener('click', () => {
-        resultadosTMDB = [];
-        errorBusqueda = '';
-        buscando = false;
-        searchInput.value = '';
-        pintarResultados();
+        pestania = 'pendientes';
+        actualizarTabs();
+        pintarCola();
+    });
+
+    avisoIrBtn.addEventListener('click', () => {
+        avisoEl.classList.add('oculto');
+        pestania = 'pendientes';
+        actualizarTabs();
+        pintarCola();
     });
 
     const cancelarSesion = alCambiarSesion(() => {
         pintarCola();
-        pintarResultados();
+        if (pestania === 'explorar') pintarResultados();
     });
 
+    actualizarTabs();
     await cargar();
-    const canal = suscribirPelis(cargar);
+    suscribirPelis(cargar);
 
     return () => {
+        clearTimeout(timerAviso);
         cancelarSesion();
-        if (canal) supabase.removeChannel(canal);
     };
 }
