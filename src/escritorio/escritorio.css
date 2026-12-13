@@ -136,15 +136,16 @@ button {
     position: relative;
     z-index: 1;
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding:
         calc(12px + env(safe-area-inset-top))
         10px
-        calc(var(--aero-barra-alto) + 20px + env(safe-area-inset-bottom));
+        calc(var(--aero-barra-alto) + 12px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: row-reverse;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 10px;
 }
 
@@ -157,6 +158,7 @@ button {
     flex: 1 1 0;
     min-width: 0;
     max-width: 224px;
+    align-self: flex-start;
     margin: 0;
 }
 
@@ -630,15 +632,18 @@ button {
     50%      { box-shadow: 0 0 14px rgba(134, 239, 172, 1); }
 }
 
-/* ── Grilla de íconos del escritorio (auténtico Windows 7) ─── */
+/* ── Grilla de íconos del escritorio (auténtico Windows 7: columnas de arriba al fondo) */
 
 .aero-grilla {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 4px;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(auto-fill, 94px);
+    grid-auto-columns: 76px;
+    gap: 6px 6px;
     align-content: start;
+    justify-content: start;
     flex: 0 0 auto;
-    width: clamp(134px, 43vw, 186px);
+    height: 100%;
     margin: 0;
 }
 
@@ -674,8 +679,8 @@ button {
 
 .aero-app-figura {
     position: relative;
-    width: 48px;
-    height: 48px;
+    width: 60px;
+    height: 60px;
     display: grid;
     place-items: center;
     filter: drop-shadow(0 5px 8px rgba(0, 18, 42, 0.52));
@@ -713,7 +718,7 @@ button {
     display: block;
     max-width: 100%;
     padding: 0 3px;
-    font-size: 0.74rem;
+    font-size: 0.78rem;
     font-weight: 600;
     line-height: 1.25;
     color: #ffffff;
@@ -1388,17 +1393,18 @@ button {
     }
 
     .aero-grilla {
-        width: 126px;
-        gap: 8px 2px;
+        grid-template-rows: repeat(auto-fill, 86px);
+        grid-auto-columns: 68px;
+        gap: 4px;
     }
 
     .aero-app-figura {
-        width: 42px;
-        height: 42px;
+        width: 52px;
+        height: 52px;
     }
 
     .aero-app-etiqueta {
-        font-size: 0.68rem;
+        font-size: 0.72rem;
     }
 
     .pecera-ascii {
@@ -1424,16 +1430,14 @@ button {
     }
 
     .aero-grilla {
-        flex: 1 1 auto;
-        width: auto;
-        max-width: none;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
+        grid-template-rows: repeat(auto-fill, 74px);
+        grid-auto-columns: 72px;
+        gap: 4px 6px;
     }
 
     .aero-app-figura {
-        width: 44px;
-        height: 44px;
+        width: 46px;
+        height: 46px;
     }
 }
 
@@ -1441,10 +1445,10 @@ button {
 
 @media (min-width: 768px) {
     .aero-superficie {
-        padding: 20px 26px calc(var(--aero-barra-alto) + 24px);
+        padding: 20px 26px calc(var(--aero-barra-alto) + 20px);
         flex-direction: row-reverse;
         justify-content: space-between;
-        align-items: flex-start;
+        align-items: stretch;
         gap: 28px;
     }
 
@@ -1453,6 +1457,7 @@ button {
         width: 248px;
         max-width: none;
         margin: 0;
+        align-self: flex-start;
         align-items: stretch;
     }
 
@@ -1473,22 +1478,21 @@ button {
         height: 186px;
     }
 
-    /* Íconos organizados en columnas verticales a la izquierda, como Windows 7 real */
+    /* Íconos en columnas verticales de arriba hasta el fondo, como Windows 7 real */
     .aero-grilla {
         margin: 0;
-        width: auto;
-        max-width: 240px;
-        grid-template-columns: repeat(2, 104px);
-        gap: 14px 10px;
+        grid-template-rows: repeat(auto-fill, 100px);
+        grid-auto-columns: 94px;
+        gap: 8px 10px;
     }
 
     .aero-app-figura {
-        width: 58px;
-        height: 58px;
+        width: 62px;
+        height: 62px;
     }
 
     .aero-app-etiqueta {
-        font-size: 0.79rem;
+        font-size: 0.8rem;
     }
 
     .aero-capa-ventanas {
