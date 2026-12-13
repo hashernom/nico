@@ -1066,6 +1066,11 @@ button {
 }
 
 .taskbar-reloj {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 4px;
+    padding: 4px 7px;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -1073,7 +1078,15 @@ button {
     color: #ffffff;
     text-shadow: 0 1px 2px rgba(0, 10, 24, 0.9);
     font-variant-numeric: tabular-nums;
-    padding-right: 4px;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.taskbar-reloj:hover,
+.taskbar-reloj.activo {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(125, 211, 252, 0.18) 100%);
+    border-color: rgba(255, 255, 255, 0.52);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .reloj-hora {
@@ -1084,6 +1097,350 @@ button {
 .reloj-fecha {
     font-size: 0.66rem;
     opacity: 0.9;
+}
+
+/* ── Flyout de Calendario (Windows 7 Aero Glass) ───────────── */
+
+.cal-flyout {
+    position: fixed;
+    right: 8px;
+    bottom: calc(var(--aero-barra-alto) + 6px + env(safe-area-inset-bottom));
+    width: min(336px, calc(100vw - 16px));
+    max-height: calc(100dvh - var(--aero-barra-alto) - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 8px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(28, 62, 98, 0.84) 0%, rgba(10, 26, 48, 0.94) 100%);
+    -webkit-backdrop-filter: blur(20px) saturate(1.55);
+    backdrop-filter: blur(20px) saturate(1.55);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        0 18px 44px rgba(0, 10, 26, 0.68);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    animation: abrir-ventana 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cal-flyout[hidden] {
+    display: none;
+}
+
+.cal-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 4px;
+    color: #ffffff;
+}
+
+.cal-hoy-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.cal-reloj-grande {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 3px rgba(0, 10, 24, 0.9);
+}
+
+.cal-hoy-link {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    color: #b8e6ff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.cal-hoy-link:hover {
+    color: #ffffff;
+}
+
+.cal-salto-recuerdos {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.cal-salto-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(110, 190, 250, 0.22));
+    color: #ffffff;
+    border-radius: 5px;
+    padding: 4px 7px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.cal-salto-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(110, 190, 250, 0.38));
+}
+
+.cal-salto-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.cal-cuerpo {
+    background: linear-gradient(180deg, #ffffff 0%, #f1f7fd 100%);
+    border: 1px solid rgba(16, 40, 68, 0.45);
+    border-radius: 6px;
+    padding: 9px;
+    color: #0e2238;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.cal-nav-mes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.cal-mes-titulo {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #0f3a66;
+}
+
+.cal-mes-btn {
+    appearance: none;
+    width: 26px;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid #b5cce0;
+    background: linear-gradient(180deg, #ffffff 0%, #e4f0fb 100%);
+    color: #0f3a66;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.cal-mes-btn:hover {
+    border-color: #3b82f6;
+    background: linear-gradient(180deg, #f0f9ff 0%, #cce8ff 100%);
+}
+
+.cal-dias-semana {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #4f6f8f;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #d7e6f5;
+}
+
+.cal-grilla {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+.cal-celda {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 5px;
+    min-height: 32px;
+    padding: 2px 1px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    color: #0e2238;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.cal-celda:hover {
+    background: #e6f4ff;
+    border-color: #8cc8f8;
+}
+
+.cal-celda.fuera-mes {
+    color: #93abc2;
+}
+
+.cal-celda.con-registro {
+    background: linear-gradient(180deg, #f3faff 0%, #e1f1ff 100%);
+    border-color: rgba(56, 152, 236, 0.32);
+    font-weight: 700;
+}
+
+.cal-celda.es-hoy {
+    background: linear-gradient(180deg, #d7f1ff 0%, #a8dcff 100%);
+    border-color: #2b82c9;
+    color: #06284a;
+    font-weight: 700;
+}
+
+.cal-celda.seleccionada {
+    border-color: #d9468f;
+    box-shadow: inset 0 0 0 1px #d9468f;
+}
+
+.cal-celda-num {
+    font-size: 0.74rem;
+    line-height: 1;
+}
+
+.cal-celda-puntos {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 5px;
+}
+
+.cal-punto {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+}
+
+.cal-punto--evento {
+    background: #f59e0b;
+    box-shadow: 0 0 3px rgba(245, 158, 11, 0.7);
+}
+
+.cal-punto--carta {
+    background: #ec4899;
+    box-shadow: 0 0 3px rgba(236, 72, 153, 0.7);
+}
+
+.cal-punto--foto {
+    background: #0ea5e9;
+    box-shadow: 0 0 3px rgba(14, 165, 233, 0.7);
+}
+
+.cal-leyenda {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 0.65rem;
+    color: #4f6f8f;
+    padding-top: 2px;
+    border-top: 1px solid #dfebf7;
+}
+
+.cal-leyenda span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.cal-detalle {
+    border-top: 1px solid #d5e4f2;
+    padding-top: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.cal-detalle-fecha {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #0f3a66;
+    text-transform: capitalize;
+}
+
+.cal-detalle-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 112px;
+    overflow-y: auto;
+}
+
+.cal-detalle-vacio {
+    font-size: 0.73rem;
+    color: #5c7a98;
+    padding: 2px 0;
+}
+
+.cal-detalle-item {
+    appearance: none;
+    width: 100%;
+    border: 1px solid #c7ddf2;
+    background: linear-gradient(180deg, #ffffff 0%, #eef6fd 100%);
+    border-radius: 5px;
+    padding: 5px 7px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+    cursor: pointer;
+    color: #0e2238;
+    font-size: 0.74rem;
+}
+
+.cal-detalle-item:hover {
+    border-color: #3b82f6;
+    background: #e5f3ff;
+}
+
+.cal-detalle-badge {
+    font-size: 0.62rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    color: #ffffff;
+}
+
+.cal-detalle-item--evento .cal-detalle-badge,
+.cal-detalle-item--hito .cal-detalle-badge {
+    background: #d97706;
+}
+
+.cal-detalle-item--carta .cal-detalle-badge {
+    background: #db2777;
+}
+
+.cal-detalle-item--foto .cal-detalle-badge {
+    background: #0284c7;
+}
+
+.cal-detalle-titulo {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-detalle-ir {
+    color: #3b82f6;
+    font-weight: 700;
+    flex-shrink: 0;
 }
 
 /* Franja clásica "Mostrar escritorio" de Windows 7 al borde derecho */
@@ -1728,6 +2085,7 @@ button {
     .presencia-pulso,
     .aero-ventana,
     .menu-inicio,
+    .cal-flyout,
     .pecera-rayos,
     .snos-boot-aurora,
     .snos-orbe-luz,

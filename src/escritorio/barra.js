@@ -9,13 +9,27 @@ import {
     usuarioActual
 } from '../lib/auth.js';
 import { nombreAutor } from '../lib/autores.js';
+import {
+    DIAS_SEMANA_CORTOS,
+    MESES_CALENDARIO,
+    claveFechaLocal,
+    construirCeldasMes,
+    fechasOrdenadas,
+    formatearClaveLarga,
+    indexarFechasRegistradas
+} from '../datos/calendario.js';
+import { cargarCartas } from '../datos/cartas.js';
+import { cargarEventos } from '../datos/eventos.js';
+import { cargarFotos } from '../datos/fotos.js';
 import { APPS } from './apps.js';
 import { ORBE_INICIO_SVG } from './iconos.js';
 
-function formatearHora(fecha = new Date()) {
+function formatearHora(fecha = new Date(), conSegundos = false) {
     const hh = String(fecha.getHours()).padStart(2, '0');
     const mm = String(fecha.getMinutes()).padStart(2, '0');
-    return `${hh}:${mm}`;
+    if (!conSegundos) return `${hh}:${mm}`;
+    const ss = String(fecha.getSeconds()).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
 }
 
 function formatearFechaCorta(fecha = new Date()) {
@@ -95,10 +109,10 @@ export function crearBarraTareas({ alAbrirApp, alMostrarEscritorio = () => {} })
           <span class="taskbar-sesion-icono" aria-hidden="true"></span>
           <span class="taskbar-sesion-texto">Entrar</span>
         </button>
-        <div class="taskbar-reloj" aria-label="Hora actual">
+        <button type="button" class="taskbar-reloj" aria-label="Abrir calendario y fechas registradas" aria-expanded="false" aria-controls="calendarioFlyout" title="Calendario de recuerdos">
           <span class="reloj-hora"></span>
           <span class="reloj-fecha"></span>
-        </div>
+        </button>
         <button type="button" class="taskbar-peek" aria-label="Mostrar escritorio" title="Mostrar escritorio"></button>
       </div>
     `;
@@ -112,11 +126,247 @@ export function crearBarraTareas({ alAbrirApp, alMostrarEscritorio = () => {} })
     const sesionMenuBtn = menu.querySelector('.menu-inicio-sesion-btn');
     const nombreUsuarioEl = menu.querySelector('.menu-inicio-nombre');
     const estadoUsuarioEl = menu.querySelector('.menu-inicio-estado');
+    const relojBtn = barra.querySelector('.taskbar-reloj');
     const relojHoraEl = barra.querySelector('.reloj-hora');
     const relojFechaEl = barra.querySelector('.reloj-fecha');
 
+    // ── Flyout de Calendario (Windows 7 Aero Glass) ──────────
+    const calendario = document.createElement('section');
+    calendario.className = 'cal-flyout';
+    calendario.id = 'calendarioFlyout';
+    calendario.setAttribute('aria-label', 'Calendario de fechas registradas');
+    calendario.hidden = true;
+
+    calendario.innerHTML = `
+      <header class="cal-cabecera">
+        <div class="cal-hoy-info">
+          <strong class="cal-reloj-grande"></strong>
+          <button type="button" class="cal-hoy-link" title="Volver a hoy"></button>
+        </div>
+        <div class="cal-salto-recuerdos">
+          <button type="button" class="cal-salto-btn" data-salto="prev" title="Recuerdo anterior">‹ Recuerdo</button>
+          <button type="button" class="cal-salto-btn" data-salto="next" title="Siguiente recuerdo">Recuerdo ›</button>
+        </div>
+      </header>
+      <div class="cal-cuerpo">
+        <div class="cal-nav-mes">
+          <button type="button" class="cal-mes-btn" data-mes="-1" aria-label="Mes anterior">‹</button>
+          <strong class="cal-mes-titulo"></strong>
+          <button type="button" class="cal-mes-btn" data-mes="1" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="cal-dias-semana" aria-hidden="true">
+          ${DIAS_SEMANA_CORTOS.map((d) => `<span>${d}</span>`).join('')}
+        </div>
+        <div class="cal-grilla" role="grid"></div>
+        <div class="cal-leyenda" aria-hidden="true">
+          <span><i class="cal-punto cal-punto--evento"></i>Evento/Hito</span>
+          <span><i class="cal-punto cal-punto--carta"></i>Carta</span>
+          <span><i class="cal-punto cal-punto--foto"></i>Galería</span>
+        </div>
+        <div class="cal-detalle">
+          <div class="cal-detalle-fecha"></div>
+          <ul class="cal-detalle-lista" role="list"></ul>
+        </div>
+      </div>
+    `;
+
+    const calRelojEl = calendario.querySelector('.cal-reloj-grande');
+    const calHoyLink = calendario.querySelector('.cal-hoy-link');
+    const calMesTituloEl = calendario.querySelector('.cal-mes-titulo');
+    const calGrillaEl = calendario.querySelector('.cal-grilla');
+    const calDetalleFechaEl = calendario.querySelector('.cal-detalle-fecha');
+    const calDetalleListaEl = calendario.querySelector('.cal-detalle-lista');
+    const calPrevRecuerdoBtn = calendario.querySelector('[data-salto="prev"]');
+    const calNextRecuerdoBtn = calendario.querySelector('[data-salto="next"]');
+
+    let mapaFechas = indexarFechasRegistradas();
+    let vistaAnio = new Date().getFullYear();
+    let vistaMes = new Date().getMonth();
+    let claveSeleccionada = claveFechaLocal(new Date());
+    let timerCalReloj = null;
+
+    function pintarDetalleDia() {
+        calDetalleFechaEl.textContent = formatearClaveLarga(claveSeleccionada);
+        const entradas = mapaFechas.get(claveSeleccionada) ?? [];
+        calDetalleListaEl.replaceChildren();
+
+        if (entradas.length === 0) {
+            const li = document.createElement('li');
+            li.className = 'cal-detalle-vacio';
+            li.textContent = 'Sin recuerdos registrados este día.';
+            calDetalleListaEl.appendChild(li);
+            return;
+        }
+
+        for (const item of entradas) {
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `cal-detalle-item cal-detalle-item--${item.tipo}`;
+            btn.innerHTML = `
+              <span class="cal-detalle-badge">${item.etiqueta}</span>
+              <span class="cal-detalle-titulo"></span>
+              <span class="cal-detalle-ir" aria-hidden="true">↗</span>
+            `;
+            btn.querySelector('.cal-detalle-titulo').textContent = item.titulo;
+            btn.addEventListener('click', () => {
+                cerrarCalendario();
+                alAbrirApp(item.app, btn);
+            });
+            li.appendChild(btn);
+            calDetalleListaEl.appendChild(li);
+        }
+    }
+
+    function pintarCalendario() {
+        const hoyClave = claveFechaLocal(new Date());
+        calMesTituloEl.textContent = `${MESES_CALENDARIO[vistaMes]} ${vistaAnio}`;
+        calHoyLink.textContent = formatearClaveLarga(hoyClave);
+
+        const celdas = construirCeldasMes(vistaAnio, vistaMes);
+        calGrillaEl.replaceChildren();
+
+        for (const c of celdas) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cal-celda';
+            if (!c.enMesActual) btn.classList.add('fuera-mes');
+            if (c.clave === hoyClave) btn.classList.add('es-hoy');
+            if (c.clave === claveSeleccionada) btn.classList.add('seleccionada');
+
+            const entradas = mapaFechas.get(c.clave);
+            const tipos = entradas ? [...new Set(entradas.map((e) => (e.tipo === 'hito' ? 'evento' : e.tipo)))] : [];
+            if (tipos.length > 0) btn.classList.add('con-registro');
+
+            btn.setAttribute(
+                'aria-label',
+                entradas
+                    ? `${formatearClaveLarga(c.clave)}, ${entradas.length} registro${entradas.length > 1 ? 's' : ''}`
+                    : formatearClaveLarga(c.clave)
+            );
+            btn.innerHTML = `
+              <span class="cal-celda-num">${c.dia}</span>
+              ${
+                  tipos.length > 0
+                      ? `<span class="cal-celda-puntos" aria-hidden="true">${tipos
+                            .slice(0, 3)
+                            .map((t) => `<i class="cal-punto cal-punto--${t}"></i>`)
+                            .join('')}</span>`
+                      : ''
+              }
+            `;
+
+            btn.addEventListener('click', () => {
+                claveSeleccionada = c.clave;
+                if (!c.enMesActual) {
+                    vistaAnio = c.anio;
+                    vistaMes = c.mes;
+                }
+                pintarCalendario();
+            });
+
+            calGrillaEl.appendChild(btn);
+        }
+
+        const todas = fechasOrdenadas(mapaFechas);
+        calPrevRecuerdoBtn.disabled = todas.length === 0;
+        calNextRecuerdoBtn.disabled = todas.length === 0;
+        pintarDetalleDia();
+    }
+
+    function saltarARecuerdo(direccion) {
+        const todas = fechasOrdenadas(mapaFechas);
+        if (todas.length === 0) return;
+
+        let objetivo;
+        if (direccion === 'prev') {
+            const anteriores = todas.filter((f) => f < claveSeleccionada);
+            objetivo = anteriores.length > 0 ? anteriores[anteriores.length - 1] : todas[todas.length - 1];
+        } else {
+            const posteriores = todas.filter((f) => f > claveSeleccionada);
+            objetivo = posteriores.length > 0 ? posteriores[0] : todas[0];
+        }
+
+        const [anioStr, mesStr] = objetivo.split('-');
+        vistaAnio = Number(anioStr);
+        vistaMes = Number(mesStr) - 1;
+        claveSeleccionada = objetivo;
+        pintarCalendario();
+    }
+
+    async function refrescarDatosCalendario() {
+        try {
+            const [resEv, resCar, resFot] = await Promise.all([
+                cargarEventos(),
+                cargarCartas(),
+                cargarFotos()
+            ]);
+            mapaFechas = indexarFechasRegistradas({
+                eventos: resEv?.data ?? [],
+                cartas: resCar?.data ?? [],
+                fotos: resFot?.data ?? []
+            });
+            if (!calendario.hidden) {
+                pintarCalendario();
+            }
+        } catch {
+            // Mantiene el mapa actual (al menos el hito fijo) si falla la red
+        }
+    }
+
+    function abrirCalendario() {
+        cerrarMenu();
+        calendario.hidden = false;
+        relojBtn.setAttribute('aria-expanded', 'true');
+        relojBtn.classList.add('activo');
+        calRelojEl.textContent = formatearHora(new Date(), true);
+        clearInterval(timerCalReloj);
+        timerCalReloj = setInterval(() => {
+            calRelojEl.textContent = formatearHora(new Date(), true);
+        }, 1000);
+        pintarCalendario();
+        refrescarDatosCalendario();
+    }
+
+    function cerrarCalendario() {
+        if (calendario.hidden) return;
+        calendario.hidden = true;
+        relojBtn.setAttribute('aria-expanded', 'false');
+        relojBtn.classList.remove('activo');
+        clearInterval(timerCalReloj);
+        timerCalReloj = null;
+    }
+
+    relojBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (calendario.hidden) abrirCalendario();
+        else cerrarCalendario();
+    });
+
+    calHoyLink.addEventListener('click', () => {
+        const hoy = new Date();
+        vistaAnio = hoy.getFullYear();
+        vistaMes = hoy.getMonth();
+        claveSeleccionada = claveFechaLocal(hoy);
+        pintarCalendario();
+    });
+
+    calendario.querySelectorAll('[data-mes]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const delta = Number(btn.dataset.mes);
+            const nueva = new Date(vistaAnio, vistaMes + delta, 1);
+            vistaAnio = nueva.getFullYear();
+            vistaMes = nueva.getMonth();
+            pintarCalendario();
+        });
+    });
+
+    calPrevRecuerdoBtn.addEventListener('click', () => saltarARecuerdo('prev'));
+    calNextRecuerdoBtn.addEventListener('click', () => saltarARecuerdo('next'));
+
     peekBtn.addEventListener('click', () => {
         cerrarMenu();
+        cerrarCalendario();
         alMostrarEscritorio();
     });
 
@@ -211,6 +461,7 @@ export function crearBarraTareas({ alAbrirApp, alMostrarEscritorio = () => {} })
 
     // ── Menú Inicio toggle ───────────────────────────────────
     function abrirMenu() {
+        cerrarCalendario();
         menu.hidden = false;
         orbeBtn.setAttribute('aria-expanded', 'true');
         orbeBtn.classList.add('activo');
@@ -233,6 +484,9 @@ export function crearBarraTareas({ alAbrirApp, alMostrarEscritorio = () => {} })
         if (!menu.hidden && !menu.contains(e.target) && !orbeBtn.contains(e.target)) {
             cerrarMenu();
         }
+        if (!calendario.hidden && !calendario.contains(e.target) && !relojBtn.contains(e.target)) {
+            cerrarCalendario();
+        }
     });
 
     document.addEventListener('keydown', (e) => {
@@ -240,6 +494,13 @@ export function crearBarraTareas({ alAbrirApp, alMostrarEscritorio = () => {} })
         if (!modal.hidden) {
             e.preventDefault();
             cerrarModal();
+            return;
+        }
+        if (!calendario.hidden) {
+            e.preventDefault();
+            e.stopPropagation();
+            cerrarCalendario();
+            relojBtn.focus();
             return;
         }
         if (!menu.hidden) {
@@ -309,7 +570,7 @@ export function crearBarraTareas({ alAbrirApp, alMostrarEscritorio = () => {} })
         activasEl.replaceChildren(chip);
     }
 
-    contenedor.append(menu, barra, modal);
+    contenedor.append(menu, calendario, barra, modal);
 
     return {
         elemento: contenedor,
